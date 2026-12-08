@@ -1743,14 +1743,14 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                 const mainTitle = parenMatch[1].trim();
                 const subItems = parenMatch[2].split('+').map(s => s.trim()).filter(Boolean);
 
-                // הגדלנו את קיבולת השורה מ-36 ל-54 כדי לנצל את כל רוחב הטבלה
+                // ניצול רוחב שורה משופר עם גופן עדין ומרווחים צפופים יותר
                 const subRows = [];
                 let currentRow = [];
                 let currentWeight = 0;
-                const maxRowWeight = 54;
+                const maxRowWeight = 50;
 
                 subItems.forEach(sub => {
-                    const itemWeight = sub.length + 5;
+                    const itemWeight = sub.length + 4.5;
                     if (currentWeight + itemWeight > maxRowWeight && currentRow.length > 0) {
                         subRows.push(currentRow);
                         currentRow = new Array(sub);
@@ -1774,25 +1774,26 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                     const rowCells = new Array({ text: '' });
                     const rowWidths = new Array('*');
 
-                    // סידור משמאל לימין: [טקסט] ואז [ריבוע מימין לו] + רווח הפרדה ברור לפני הפריט הבא
                     const reversedSubs = [...rowSubs].reverse();
                     reversedSubs.forEach((subText, idx) => {
                         const isFirstFromLeft = idx === 0;
                         rowCells.push({
-                            text: fixHebrewBiDi(subText, 48),
-                            fontSize: 10.5,
+                            text: fixHebrewBiDi(subText, 45),
+                            fontSize: 9.8,
                             color: '#334155',
                             alignment: 'right',
-                            margin: new Array(isFirstFromLeft ? 0 : 14, 0.5, 4, 0.5)
+                            noWrap: true,
+                            // רווח שמאלי (7) בין פריט לריבוע הבא, ורווח ימני קטן (2) בין הריבוע למילה שלו
+                            margin: new Array(isFirstFromLeft ? 0 : 7, 0.5, 2, 0.5)
                         });
                         rowWidths.push('auto');
 
                         rowCells.push({
-                            canvas: createCheckboxCanvas(10, item.checked),
-                            width: 10,
+                            canvas: createCheckboxCanvas(9.5, item.checked),
+                            width: 9.5,
                             margin: new Array(0, 2, 0, 0.5)
                         });
-                        rowWidths.push(10);
+                        rowWidths.push(9.5);
                     });
 
                     stackItems.push({
@@ -1801,7 +1802,7 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                             body: new Array(rowCells)
                         },
                         layout: 'noBorders',
-                        margin: new Array(0, 3, 12, 0)
+                        margin: new Array(0, 2.5, 6, 0)
                     });
                 });
 
@@ -1811,6 +1812,7 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                     margin: new Array(0, 8, 8, 8)
                 };
             }
+
 
 
             return new Array(
