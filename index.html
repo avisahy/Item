@@ -1743,11 +1743,10 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                 const mainTitle = parenMatch[1].trim();
                 const subItems = parenMatch[2].split('+').map(s => s.trim()).filter(Boolean);
 
-                // ניצול רוחב שורה משופר עם גופן עדין ומרווחים צפופים יותר
                 const subRows = [];
                 let currentRow = [];
                 let currentWeight = 0;
-                const maxRowWeight = 50;
+                const maxRowWeight = 46;
 
                 subItems.forEach(sub => {
                     const itemWeight = sub.length + 4.5;
@@ -1778,22 +1777,22 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                     reversedSubs.forEach((subText, idx) => {
                         const isFirstFromLeft = idx === 0;
                         rowCells.push({
-                            text: fixHebrewBiDi(subText, 45),
-                            fontSize: 10.7,
+                            text: fixHebrewBiDi(subText, 42),
+                            fontSize: 11.2,
                             color: '#334155',
                             alignment: 'right',
                             noWrap: true,
-                            // רווח שמאלי (7) בין פריט לריבוע הבא, ורווח ימני קטן (2) בין הריבוע למילה שלו
-                            margin: new Array(isFirstFromLeft ? 0 : 7, 0.5, 0.6, 0.5)
+                            // רווח שמאלי (9) לפני הפריט הבא, ורווח ימני מינימלי (1.5) צמוד לריבוע
+                            margin: new Array(isFirstFromLeft ? 0 : 9, 0.5, 1.5, 0.5)
                         });
                         rowWidths.push('auto');
 
                         rowCells.push({
-                            canvas: createCheckboxCanvas(9.5, item.checked),
-                            width: 9.5,
-                            margin: new Array(0, 2, 0, 0.5)
+                            canvas: createCheckboxCanvas(10.5, item.checked),
+                            width: 10.5,
+                            margin: new Array(0, 2.5, 0, 0.5)
                         });
-                        rowWidths.push(9.5);
+                        rowWidths.push(10.5);
                     });
 
                     stackItems.push({
@@ -1801,8 +1800,16 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                             widths: rowWidths,
                             body: new Array(rowCells)
                         },
-                        layout: 'noBorders',
-                        margin: new Array(0, 2.5, 6, 0)
+                        // ביטול הריפוד הפנימי של התאים כדי שהטקסט ייצמד לריבוע
+                        layout: {
+                            hLineWidth: function() { return 0; },
+                            vLineWidth: function() { return 0; },
+                            paddingLeft: function() { return 0; },
+                            paddingRight: function() { return 0; },
+                            paddingTop: function() { return 0; },
+                            paddingBottom: function() { return 0; }
+                        },
+                        margin: new Array(0, 3, 6, 0)
                     });
                 });
 
@@ -1812,6 +1819,7 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                     margin: new Array(0, 8, 8, 8)
                 };
             }
+
 
 
 
