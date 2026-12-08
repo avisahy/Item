@@ -1743,11 +1743,11 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                 const mainTitle = parenMatch[1].trim();
                 const subItems = parenMatch[2].split('+').map(s => s.trim()).filter(Boolean);
 
-                // חלוקת תתי-הפריטים לשורות (מספר פריטים בשורה לפי אורך הטקסט)
+                // הגדלנו את קיבולת השורה מ-36 ל-54 כדי לנצל את כל רוחב הטבלה
                 const subRows = [];
                 let currentRow = [];
                 let currentWeight = 0;
-                const maxRowWeight = 36;
+                const maxRowWeight = 54;
 
                 subItems.forEach(sub => {
                     const itemWeight = sub.length + 5;
@@ -1767,30 +1767,30 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                     alignment: 'right',
                     bold: true,
                     fontSize: 13.5,
-                    margin: new Array(0, 0, 0, 3)
+                    margin: new Array(0, 0, 0, 4)
                 });
 
                 subRows.forEach(rowSubs => {
                     const rowCells = new Array({ text: '' });
                     const rowWidths = new Array('*');
 
-                    // סידור משמאל לימין כדי שבעברית (מימין לשמאל) יופיעו לפי הסדר הנכון
+                    // סידור משמאל לימין: [טקסט] ואז [ריבוע מימין לו] + רווח הפרדה ברור לפני הפריט הבא
                     const reversedSubs = [...rowSubs].reverse();
                     reversedSubs.forEach((subText, idx) => {
-                        const isLastRight = idx === reversedSubs.length - 1;
+                        const isFirstFromLeft = idx === 0;
                         rowCells.push({
-                            text: fixHebrewBiDi(subText, 38),
+                            text: fixHebrewBiDi(subText, 48),
                             fontSize: 10.5,
                             color: '#334155',
                             alignment: 'right',
-                            margin: new Array(0, 0.5, 3, 0.5)
+                            margin: new Array(isFirstFromLeft ? 0 : 14, 0.5, 4, 0.5)
                         });
                         rowWidths.push('auto');
 
                         rowCells.push({
                             canvas: createCheckboxCanvas(10, item.checked),
                             width: 10,
-                            margin: new Array(isLastRight ? 0 : 9, 2, 0, 0.5)
+                            margin: new Array(0, 2, 0, 0.5)
                         });
                         rowWidths.push(10);
                     });
@@ -1801,7 +1801,7 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                             body: new Array(rowCells)
                         },
                         layout: 'noBorders',
-                        margin: new Array(0, 2.5, 12, 0)
+                        margin: new Array(0, 3, 12, 0)
                     });
                 });
 
@@ -1811,6 +1811,7 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                     margin: new Array(0, 8, 8, 8)
                 };
             }
+
 
             return new Array(
                 {
