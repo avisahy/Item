@@ -22,1175 +22,220 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
     <style>
         :root {
             --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --card-bg: #ffffff;
-            --text: #1e293b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
             --text-muted: #64748b;
             --border: #e2e8f0;
-            --success: #10b981;
-            --danger: #ef4444;
+            --danger: #dc2626;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
-
+        * { box-sizing: border-box; }
         body {
-            background-color: #f0f4f8;
-            background-image: 
-                radial-gradient(at 15% 15%, rgba(59, 130, 246, 0.22) 0px, transparent 50%),
-                radial-gradient(at 85% 20%, rgba(16, 185, 129, 0.18) 0px, transparent 50%),
-                radial-gradient(at 50% 90%, rgba(99, 102, 241, 0.18) 0px, transparent 55%);
+            margin: 0;
+            padding: 16px;
+            font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
             color: var(--text);
-            display: flex;
-            justify-content: center;
-            padding: 16px 12px;
-            min-height: 100vh;
         }
-
-        .app-container {
-            position: relative;
-            background-color: rgba(255, 255, 255, 0.97);
-            width: 100%;
-            max-width: 440px;
+        .app {
+            max-width: 680px;
             margin: 0 auto;
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: 16px;
-            box-shadow: 0 14px 35px rgba(15, 23, 42, 0.1);
-            border: 1px solid #ffffff;
-            padding: 20px 18px;
-            display: flex;
-            flex-direction: column;
-            height: fit-content;
+            padding: 18px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
         }
-
-        .shared-banner {
-            background-color: #eff6ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 10px;
-            padding: 10px 12px;
-            margin-top: 22px;
-            margin-bottom: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            text-align: center;
-        }
-
-        .shared-banner.editing-shared {
-            background-color: #fefce8;
-            border-color: #fde047;
-        }
-
-        .shared-banner-text {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #1e40af;
-        }
-
-        .shared-banner.editing-shared .shared-banner-text {
-            color: #854d0e;
-        }
-
-        .shared-banner-actions {
-            display: flex;
-            gap: 6px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .banner-btn {
-            padding: 6px 10px;
-            border-radius: 7px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: all 0.15s;
-        }
-
-        .banner-btn-edit {
-            background-color: var(--primary);
-            color: #ffffff;
-        }
-
-        .banner-btn-edit:hover {
-            background-color: var(--primary-hover);
-        }
-
-        .banner-btn-save {
-            background-color: var(--success);
-            color: #ffffff;
-        }
-
-        .banner-btn-save:hover {
-            background-color: #059669;
-        }
-
-        .banner-btn-exit {
-            background-color: #ffffff;
-            color: var(--text);
-            border-color: #cbd5e1;
-        }
-
-        .banner-btn-exit:hover {
-            background-color: #f1f5f9;
-        }
-
-        .bsd-mark {
-            position: absolute;
-            top: 12px;
-            right: 16px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            user-select: none;
-        }
-
-        header {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            margin-bottom: 16px;
-            margin-top: 8px;
-            width: 100%;
-        }
-
-        h1 {
-            font-size: 1.5rem;
-            color: var(--text);
-            margin-bottom: 6px;
-            text-align: center;
-            cursor: pointer;
-            padding: 4px 10px;
-            border-radius: 8px;
-            transition: background-color 0.2s;
-        }
-
-        h1:hover {
-            background-color: #f1f5f9;
-        }
-
-        h1::after {
-            content: ' ✎';
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            font-weight: normal;
-        }
-
-        .read-only-mode h1 {
-            cursor: default;
-        }
-
-        .read-only-mode h1:hover {
-            background-color: transparent;
-        }
-
-        .read-only-mode h1::after {
+        .bsd { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+                .shared-banner {
             display: none;
-        }
-
-        .stats {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            font-weight: 500;
-            text-align: center;
-            width: 100%;
-        }
-
-        .progress-bar-bg {
-            width: 100%;
-            height: 8px;
-            background-color: var(--border);
-            border-radius: 10px;
-            margin-top: 10px;
-            overflow: hidden;
-        }
-
-        .progress-bar-fill {
-            height: 100%;
-            background-color: var(--success);
-            width: 0%;
-            transition: width 0.3s ease;
-        }
-        .templates-section, .vault-section {
-            margin-bottom: 12px;
-            background: #f8fafc;
-            padding: 10px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-        }
-
-        .vault-section {
-            background: #fdfcfb;
-            border-color: #fde68a;
-        }
-
-        .templates-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 6px;
-        }
-
-        .templates-label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        .save-tpl-btn {
-            background: none;
-            border: none;
-            color: var(--primary);
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .save-tpl-btn:hover {
-            text-decoration: underline;
-        }
-
-        .templates-list, .vault-list {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .vault-list {
-            max-height: 224px;
-            overflow-y: auto;
-            padding: 4px 2px;
-        }
-
-        .template-chip {
-            display: inline-flex;
-            align-items: center;
-            background-color: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            overflow: hidden;
-            transition: border-color 0.2s;
-        }
-
-        .template-chip:hover {
-            border-color: var(--primary);
-        }
-
-        .template-load-btn {
-            background: none;
-            border: none;
-            color: var(--text);
-            padding: 4px 8px;
-            font-size: 0.82rem;
-            cursor: pointer;
-        }
-
-        .template-load-btn:hover {
-            color: var(--primary);
-            background-color: #eff6ff;
-        }
-
-        .template-update-btn, .template-edit-btn, .template-del-btn {
-            background: none;
-            border: none;
-            border-right: 1px solid #e2e8f0;
-            color: var(--text-muted);
-            padding: 4px 6px;
-            font-size: 0.78rem;
-            cursor: pointer;
-        }
-
-        .template-update-btn:hover {
-            color: var(--success);
-            background-color: #ecfdf5;
-        }
-
-        .template-edit-btn:hover {
-            color: var(--primary);
-            background-color: #eff6ff;
-        }
-
-        .template-del-btn:hover {
-            color: var(--danger);
-            background-color: #fee2e2;
-        }
-
-        .vault-chip {
-            display: inline-flex;
-            align-items: center;
-            background-color: #ffffff;
-            border: 1px solid #fcd34d;
-            border-radius: 20px;
-            padding: 3px 10px 3px 6px;
-            font-size: 0.82rem;
-            color: #78350f;
-            cursor: grab;
-            user-select: none;
-            transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
-            gap: 4px;
-        }
-
-        .vault-chip:hover {
-            background-color: #fef3c7;
-            border-color: #f59e0b;
-            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
-        }
-
-        .vault-chip:active {
-            cursor: grabbing;
-        }
-
-        .vault-edit-btn {
-            background: none;
-            border: none;
-            color: #b45309;
-            font-size: 0.72rem;
-            cursor: pointer;
-            padding: 0 3px;
-            border-radius: 50%;
-            opacity: 0.65;
-        }
-
-        .vault-edit-btn:hover {
-            opacity: 1;
-            background-color: #fde68a;
-            color: var(--primary);
-        }
-
-
-        .vault-del-btn {
-            background: none;
-            border: none;
-            color: #b45309;
-            font-size: 0.72rem;
-            cursor: pointer;
-            padding: 0 3px;
-            border-radius: 50%;
-            opacity: 0.65;
-        }
-
-        .vault-del-btn:hover {
-            opacity: 1;
-            background-color: #fde68a;
-            color: var(--danger);
-        }
-
-        .input-group {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        input[type="text"] {
-            flex: 1;
-            padding: 11px 12px;
-            border: 2px solid var(--border);
-            border-radius: 10px;
-            font-size: 1rem;
-            outline: none;
-            transition: border-color 0.2s;
-            min-width: 0;
-        }
-
-        input[type="number"] {
-            width: 58px;
-            padding: 11px 4px;
-            border: 2px solid var(--border);
-            border-radius: 10px;
-            font-size: 1rem;
-            text-align: center;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        input[type="text"]:focus,
-        input[type="number"]:focus {
-            border-color: var(--primary);
-        }
-
-        button.add-btn {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 0 16px;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s;
-            white-space: nowrap;
-        }
-
-        button.add-btn:hover {
-            background-color: var(--primary-hover);
-        }
-        ul.item-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            min-height: 75px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
             border-radius: 12px;
-            transition: background-color 0.2s, outline 0.2s;
-        }
-
-        ul.item-list.drop-target-active {
-            background-color: #eff6ff;
-            outline: 2px dashed var(--primary);
-            outline-offset: 4px;
-        }
-
-        li.item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 10px 10px 12px;
-            background-color: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            cursor: pointer;
-            transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
-            user-select: none;
-        }
-
-        li.item:hover {
-            border-color: #cbd5e1;
-        }
-
-        li.item.dragging {
-            opacity: 0.55;
-            background-color: #eff6ff;
-            border: 2px dashed var(--primary);
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.15);
-        }
-
-        .drag-handle {
-            color: #94a3b8;
-            font-size: 1.15rem;
-            padding: 4px 6px;
-            cursor: grab;
-            touch-action: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .drag-handle:active {
-            cursor: grabbing;
-            color: var(--primary);
-        }
-
-        .item-content {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1;
-            min-width: 0;
-        }
-
-        .checkbox {
-            width: 22px;
-            height: 22px;
-            border: 2px solid #cbd5e1;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-            flex-shrink: 0;
-        }
-
-        .checkbox::after {
-            content: '✔';
-            color: white;
-            font-size: 14px;
-            display: none;
-        }
-
-        .item-text {
-            word-break: break-word;
-        }
-
-        .qty-badge {
-            background-color: #e2e8f0;
-            color: var(--text);
-            font-size: 0.85rem;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 6px;
-            flex-shrink: 0;
-        }
-
-        li.item.checked {
-            background-color: #f1f5f9;
-            opacity: 0.75;
-        }
-
-        li.item.checked .checkbox {
-            background-color: var(--success);
-            border-color: var(--success);
-        }
-
-        li.item.checked .checkbox::after {
-            display: block;
-        }
-
-        li.item.checked .item-text {
-            text-decoration: line-through;
-            color: var(--text-muted);
-        }
-
-        .item-actions {
-            display: flex;
-            align-items: center;
-            gap: 2px;
-            flex-shrink: 0;
-        }
-
-        .edit-btn, .delete-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 1.05rem;
-            cursor: pointer;
-            padding: 4px 6px;
-            border-radius: 6px;
-            transition: color 0.2s, background-color 0.2s;
-        }
-
-        .edit-btn:hover {
-            color: var(--primary);
-            background-color: #eff6ff;
-        }
-
-        .delete-btn:hover {
-            color: var(--danger);
-            background-color: #fee2e2;
-        }
-
-        .read-only-mode .save-tpl-btn,
-        .read-only-mode .template-update-btn,
-        .read-only-mode .template-edit-btn,
-        .read-only-mode .template-del-btn,
-        .read-only-mode .vault-section,
-        .read-only-mode .input-group,
-        .read-only-mode .drag-handle,
-        .read-only-mode .item-actions,
-        .read-only-mode #clearAllBtn {
-            display: none !important;
-        }
-
-        .footer-actions {
-            margin-top: 22px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            border-top: 1px solid var(--border);
-            padding-top: 16px;
-        }
-
-        .primary-buttons-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            padding: 10px 12px;
+            margin-bottom: 12px;
             gap: 8px;
-            width: 100%;
+            flex-direction: column;
         }
-
-        .link-share-btn {
-            width: 100%;
-            background-color: #fefce8;
-            color: #854d0e;
-            border: 1px solid #fef08a;
-            padding: 9px 10px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .link-share-btn:hover {
-            background-color: #fef08a;
-        }
-
-        .secondary-links-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 4px 4px 0 4px;
-        }
-
-        .action-link {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            cursor: pointer;
-            text-decoration: underline;
-            padding: 4px;
-        }
-
-        .action-link:hover {
-            color: var(--text);
-        }
-
-        .tool-btn {
-            background-color: #f1f5f9;
-            color: var(--text);
+        .shared-banner.visible { display: flex; }
+        .shared-banner-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .shared-banner button, .save-tpl-btn, .add-vault-btn, .tool-btn, .link-share-btn {
             border: 1px solid var(--border);
-            padding: 9px 6px;
-            border-radius: 8px;
+            background: #fff;
+            color: var(--text);
+            border-radius: 10px;
+            padding: 7px 11px;
+            font: inherit;
             font-size: 0.85rem;
-            font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
-            text-align: center;
-            white-space: nowrap;
         }
-
-        .tool-btn:hover {
-            background-color: #e2e8f0;
+        .title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .title-row h1 { margin: 0; font-size: 1.4rem; flex: 1; }
+        .icon-btn { border: none; background: transparent; cursor: pointer; font-size: 1rem; color: var(--text-muted); }
+        .progress-text { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+        .progress-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+        .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s ease; }
+        .input-group { display: flex; gap: 8px; margin: 12px 0; }
+        .input-group input[type="text"] {
+            flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit;
         }
-
-        .share-btn {
-            background-color: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
+        .input-group input[type="number"] {
+            width: 68px; padding: 10px 8px; border: 1px solid var(--border); border-radius: 10px; font: inherit; text-align: center;
         }
-
-        .share-btn:hover {
-            background-color: #dbeafe;
+        .add-btn {
+            border: none; background: var(--primary); color: #fff; border-radius: 10px; padding: 0 16px; font: inherit; font-weight: 600; cursor: pointer;
         }
-
-        .copy-btn {
-            background-color: #f0fdf4;
-            color: #15803d;
-            border: 1px solid #bbf7d0;
+        ul#itemList { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+        ul#itemList.drop-target-active { outline: 2px dashed var(--primary); outline-offset: 4px; border-radius: 10px; }
+        li.item {
+            display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+            border: 1px solid var(--border); border-radius: 12px; background: #fff;
         }
-
-        .copy-btn:hover {
-            background-color: #dcfce7;
+        li.item.checked .item-text { text-decoration: line-through; color: var(--text-muted); }
+        .item-text { flex: 1; word-break: break-word; }
+        .qty-badge {
+            font-size: 0.8rem; font-weight: 700; background: #eff6ff; color: var(--primary);
+            padding: 2px 7px; border-radius: 999px;
         }
-
-        .empty-state {
-            text-align: center;
-            color: var(--text-muted);
-            padding: 26px 0;
-            font-size: 0.95rem;
+        .empty-state { text-align: center; color: var(--text-muted); font-size: 0.9rem; padding: 18px 8px; }
+        .templates-section, .vault-section, .actions-drawer {
+            background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
         }
-
-        .print-sheets-container {
-            display: none;
+        .footer-actions { margin-top: 14px; }
+        .drawer-summary {
+            list-style: none; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none;
         }
-        @media print {
-            @page {
-                size: A4;
-                margin: 0;
-            }
-            html, body {
-                width: 100%;
-                background: #ffffff !important;
-                background-image: none !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                display: block !important;
-            }
-            .app-container {
-                display: none !important;
-            }
-            .print-sheets-container {
-                display: block !important;
-            }
-            .print-sheet {
-                width: 210mm;
-                height: 296mm;
-                position: relative;
-                box-sizing: border-box;
-                padding: 22mm 18mm 34mm 18mm;
-                page-break-after: always;
-                break-after: page;
-                background: #ffffff;
-            }
-            .print-sheet:last-child {
-                page-break-after: auto;
-                break-after: auto;
-            }
-            .print-sheet-frame {
-                position: absolute;
-                top: 10mm;
-                left: 10mm;
-                right: 10mm;
-                bottom: 10mm;
-                border: 3px double #94a3b8;
-                border-radius: 10px;
-                pointer-events: none;
-            }
-            .print-sheet-bsd {
-                position: absolute;
-                top: 15mm;
-                right: 16mm;
-                font-size: 0.95rem;
-                font-weight: 700;
-                color: #334155;
-            }
-            .print-sheet-page-num {
-                position: absolute;
-                top: 15mm;
-                left: 16mm;
-                font-size: 0.85rem;
-                color: #64748b;
-            }
-            .print-sheet-watermark {
-                position: absolute;
-                bottom: 15mm;
-                left: 15mm;
-                width: 90px;
-                height: 90px;
-                opacity: 0.85;
-                pointer-events: none;
-            }
-            .print-sheet-title {
-                font-size: 1.8rem;
-                font-weight: 700;
-                color: #1e293b;
-                text-align: center;
-                margin-top: 6mm;
-                margin-bottom: 24px;
-            }
-            .print-sheet-list {
-                width: 100%;
-                max-width: 420px;
-                margin: 0 auto;
-                list-style: none;
-                padding: 0;
-            }
-            .print-sheet-item {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                height: 16.5mm;
-                padding: 0 16px;
-                border: 1px solid #1e293b;
-                margin-bottom: -1px;
-                font-size: 1.35rem;
-                color: #1e293b;
-            }
-            .print-sheet-item-right {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-            .print-sheet-box {
-                width: 18px;
-                height: 18px;
-                border: 2px solid #0f172a;
-                border-radius: 4px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                flex-shrink: 0;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            .print-sheet-box.checked {
-                background-color: #0f172a;
-                color: #ffffff;
-                font-size: 12px;
-            }
-            .print-sheet-qty {
-                border: 1px solid #1e293b;
-                font-size: 0.85rem;
-                font-weight: 700;
-                padding: 1px 7px;
-                border-radius: 5px;
-            }
+        .drawer-summary::-webkit-details-marker { display: none; }
+        .drawer-title { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+        .drawer-count { font-weight: 500; color: var(--text-muted); }
+        .drawer-chevron { font-size: 0.85rem; color: var(--text-muted); transition: transform 0.15s ease; }
+        details[open] > .drawer-summary .drawer-chevron { transform: rotate(180deg); }
+        .drawer-body { margin-top: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+        .templates-list, .vault-list { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+        .vault-list { max-height: 224px; overflow-y: auto; padding: 4px 2px; }
+        .tpl-chip, .vault-chip {
+            display: inline-flex; align-items: center; gap: 4px; background: #fff;
+            border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 10px; font-size: 0.84rem; cursor: pointer;
         }
+        .vault-chip:hover { background: #eff6ff; border-color: #93c5fd; }
+        .vault-edit-btn, .vault-del-btn, .tpl-del-btn {
+            border: none; background: transparent; color: var(--text-muted); cursor: pointer; padding: 0 2px; font-size: 0.82rem;
+        }
+        .add-vault-btn { color: var(--primary); border-color: #bfdbfe; background: #eff6ff; }
+        .actions-drawer-body { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+        .actions-group { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+        .actions-group:first-child { padding-top: 0; border-top: none; }
+        .actions-group-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+        .primary-buttons-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .secondary-links-row { display: flex; justify-content: space-around; gap: 10px; }
+        .action-link { border: none; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.85rem; cursor: pointer; }
+        .danger-link:hover { color: var(--danger); }
+        .read-only-mode .input-group, .read-only-mode .vault-section, .read-only-mode .templates-section { display: none; }
     </style>
 </head>
 <body>
+    <div class="app" id="appRoot">
+        <div class="bsd">בס"ד</div>
+        <div class="shared-banner" id="sharedBanner">
+            <div>👁 אתה צופה ברשימה משותפת (צפייה בלבד)</div>
+            <div class="shared-banner-actions">
+                <button onclick="enableEditShared()">✏ עבור לעריכה</button>
+                <button onclick="saveSharedToLocal()">💾 שמור לזיכרון שלי</button>
+                <button onclick="exitSharedSession()">🏠 חזור לרשימה שלי</button>
+            </div>
+        </div>
+        <div class="title-row">
+            <h1 id="listTitleHeading">רשימת הציוד שלי</h1>
+            <button class="icon-btn" id="editTitleBtn" title="ערוך כותרת" onclick="editTitle()">✎</button>
+        </div>
+        <div class="progress-text" id="progressText">0 מתוך 0 פריטים נארזו</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
 
-<div class="app-container" id="appContainer">
-    <div class="bsd-mark">בס"ד</div>
+        <details class="templates-section" id="templatesSection">
+            <summary class="drawer-summary">
+                <span class="drawer-title">תבניות מהירות <span class="drawer-count" id="templatesCount">(0)</span></span>
+                <span class="drawer-chevron">▾</span>
+            </summary>
+            <div class="drawer-body">
+                <button class="save-tpl-btn" onclick="saveCurrentAsTemplate()">+ שמור רשימה כתבנית</button>
+                <div class="templates-list" id="templatesList"></div>
+            </div>
+        </details>
 
-    <div id="sharedBanner" class="shared-banner" style="display: none;">
-        <div class="shared-banner-text" id="sharedBannerText">👁️ אתה צופה ברשימה משותפת (צפייה בלבד)</div>
-        <div class="shared-banner-actions">
-            <button class="banner-btn banner-btn-edit" id="enableEditBtn" onclick="enableSharedEditing()">✏️ עבור לעריכה</button>
-            <button class="banner-btn banner-btn-save" id="saveSharedBtn" style="display: none;" onclick="saveSharedToLocal()">💾 שמור לזיכרון שלי</button>
-            <button class="banner-btn banner-btn-exit" onclick="exitSharedMode()">🏠 חזור לרשימה שלי</button>
+        <details class="vault-section" id="vaultSection">
+            <summary class="drawer-summary">
+                <span class="drawer-title">אוצר פריטים <span class="drawer-count" id="vaultCount">(0)</span></span>
+                <span class="drawer-chevron">▾</span>
+            </summary>
+            <div class="drawer-body">
+                <button class="add-vault-btn" onclick="addNewVaultItem()">+ הוסף לאוצר</button>
+                <div class="vault-list" id="vaultList"></div>
+            </div>
+        </details>
+
+        <div class="input-group">
+            <input type="text" id="itemInput" placeholder="שם הפריט..." onkeydown="if (event.key === 'Enter') addItem()">
+            <input type="number" id="qtyInput" value="1" min="1">
+            <button class="add-btn" onclick="addItem()">הוסף</button>
+        </div>
+
+        <ul id="itemList"></ul>
+        <div class="empty-state" id="emptyState">הרשימה ריקה. הוסף פריטים למעלה או גרור מהאוצר!</div>
+
+        <div class="footer-actions">
+            <details class="actions-drawer">
+                <summary class="drawer-summary">
+                    <span class="drawer-title">הדפסה, שיתוף וניהול</span>
+                    <span class="drawer-chevron">▾</span>
+                </summary>
+                <div class="actions-drawer-body">
+                    <div class="actions-group">
+                        <div class="actions-group-label">פלט ושיתוף רשימה</div>
+                        <div class="primary-buttons-row">
+                            <button class="tool-btn" onclick="printCleanPages()">🖨️ הדפסה / הורדה</button>
+                            <button class="tool-btn share-btn" onclick="shareAsPrintFile()">📤 שתף PDF</button>
+                            <button class="tool-btn copy-btn" id="copyBtn" onclick="copyListText()">📋 העתק</button>
+                        </div>
+                        <button class="link-share-btn" id="shareLinkBtn" onclick="copyShareableLink()">🔗 שתף קישור</button>
+                    </div>
+                    <div class="actions-group">
+                        <div class="actions-group-label">גיבוי מלא</div>
+                        <div class="secondary-links-row">
+                            <button class="action-link" onclick="shareJsonFile()">שלח גיבוי JSON</button>
+                            <button class="action-link" onclick="document.getElementById('importJsonInput').click()">טען JSON</button>
+                        </div>
+                    </div>
+                    <div class="actions-group">
+                        <div class="actions-group-label">איפוס ומחיקה</div>
+                        <div class="secondary-links-row">
+                            <button class="action-link" onclick="uncheckAll()">אפס סימוני V</button>
+                            <button class="action-link danger-link" id="clearAllBtn" onclick="clearAll()">מחק הכל</button>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;" onchange="importJsonFile(event)">
         </div>
     </div>
-
-    <header>
-        <h1 id="listTitle" title="לחץ לעריכת שם הרשימה" onclick="editTitle()">רשימת הציוד שלי</h1>
-        <div class="stats" id="statsText">0 מתוך 0 פריטים נארזו</div>
-        <div class="progress-bar-bg">
-            <div class="progress-bar-fill" id="progressBar"></div>
-        </div>
-    </header>
-
-    <div class="templates-section" id="templatesSection">
-        <div class="templates-header">
-            <span class="templates-label">תבניות מהירות:</span>
-            <button class="save-tpl-btn" onclick="saveCurrentAsTemplate()">+ שמור רשימה כתבנית</button>
-        </div>
-        <div class="templates-list" id="templatesList"></div>
-    </div>
-
-    <div class="vault-section">
-        <div class="templates-header">
-            <span class="templates-label">💎 אוצר פריטים (גרור או לחץ להוספה):</span>
-            <button class="save-tpl-btn" style="color: #b45309;" onclick="addVaultItemManual()">+ הוסף לאוצר</button>
-        </div>
-        <div class="vault-list" id="vaultList"></div>
-    </div>
-
-    <div class="input-group">
-        <input type="text" id="itemInput" placeholder="שם הפריט..." onkeypress="handleKeyPress(event)">
-        <input type="number" id="qtyInput" value="1" min="1" max="999" title="כמות" onkeypress="handleKeyPress(event)">
-        <button class="add-btn" onclick="addItem()">הוסף</button>
-    </div>
-
-    <ul class="item-list" id="itemList"></ul>
-
-    <div class="footer-actions">
-        <div class="primary-buttons-row">
-            <button class="tool-btn" onclick="printCleanPages()">🖨️ הדפסה / הורדה</button>
-            <button class="tool-btn share-btn" onclick="shareAsPrintFile()">📤 שתף PDF</button>
-            <button class="tool-btn copy-btn" id="copyBtn" onclick="copyListText()">📋 העתק</button>
-        </div>
-        <button class="link-share-btn" id="shareLinkBtn" onclick="copyShareableLink()">🔗 שתף קישור לרשימה (להדפסה / צפייה)</button>
-        <div class="secondary-links-row">
-            <button class="action-link" onclick="shareJsonFile()">📤 שלח גיבוי JSON</button>
-            <button class="action-link" onclick="document.getElementById('importJsonInput').click()">📥 טען JSON</button>
-        </div>
-        <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;" onchange="importJsonFile(event)">      
-        <div class="secondary-links-row">
-            <button class="action-link" onclick="uncheckAll()">אפס סימוני V</button>
-            <button class="action-link" id="clearAllBtn" onclick="clearAll()">מחק הכל</button>
-        </div>
-    </div>
-</div>
-
-<div id="printSheetsContainer" class="print-sheets-container"></div>
 <script>
     const DEFAULT_TITLE = 'רשימת הציוד שלי';
-    const PRESET_TEMPLATES = [];
-
     let listTitle = localStorage.getItem('myGearTitle') || DEFAULT_TITLE;
-    let templates = JSON.parse(localStorage.getItem('myGearTemplates')) || PRESET_TEMPLATES;
-    let items = JSON.parse(localStorage.getItem('myGearList')) || [];
-    let vaultItems = JSON.parse(localStorage.getItem('myGearVault')) || [];
-
+    let items = JSON.parse(localStorage.getItem('myGearList') || '[]');
+    let templates = JSON.parse(localStorage.getItem('myGearTemplates') || '[]');
+    let vaultItems = JSON.parse(localStorage.getItem('myGearVault') || '[]');
     let isSharedSession = false;
     let isReadOnly = false;
-    let draggedIndex = null;
     let draggedVaultText = null;
     let draggedVaultIndex = null;
-    
+    let draggedItemIndex = null;
 
-    async function loadFromUrlHash() {
-        try {
-            const h = window.location.hash || '';
-            if (!h.startsWith('#z=')) return;
-            if (typeof DecompressionStream === 'undefined') {
-                alert('הדפדפן הזה ישן מדי ולא תומך בפתיחת קישור שיתוף.');
-                return;
-            }
-
-            const compressed = base64UrlToBytes(h.slice(3));
-            const ds = new DecompressionStream('deflate');
-            const writer = ds.writable.getWriter();
-            writer.write(compressed);
-            writer.close();
-            const jsonStr = await new Response(ds.readable).text();
-            const sharedData = JSON.parse(jsonStr);
-
-            listTitle = sharedData.title || DEFAULT_TITLE;
-            items = Array.isArray(sharedData.items)
-                ? sharedData.items.map((item, idx) => ({
-                    id: item.id ?? (Date.now() + idx),
-                    text: item.text,
-                    qty: item.qty || 1,
-                    checked: Boolean(item.checked)
-                }))
-                : [];
-            templates = [];
-            vaultItems = [];
-
-            isSharedSession = true;
-            isReadOnly = true;
-        } catch (e) {}
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => (
+            { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+        ));
     }
-
-
-    function updateSharedBannerUI() {
-        const container = document.getElementById('appContainer');
-        const banner = document.getElementById('sharedBanner');
-        const bannerText = document.getElementById('sharedBannerText');
-        const editBtn = document.getElementById('enableEditBtn');
-        const saveBtn = document.getElementById('saveSharedBtn');
-        const tplSection = document.getElementById('templatesSection');
-
-        if (!isSharedSession) {
-            banner.style.display = 'none';
-            container.classList.remove('read-only-mode');
-            tplSection.style.display = 'block';
-            return;
-        }
-
-        banner.style.display = 'flex';
-        if (isReadOnly) {
-            container.classList.add('read-only-mode');
-            banner.classList.remove('editing-shared');
-            bannerText.textContent = '👁️ אתה צופה ברשימה משותפת (צפייה בלבד)';
-            editBtn.style.display = 'inline-block';
-            saveBtn.style.display = 'none';
-            tplSection.style.display = templates.length > 0 ? 'block' : 'none';
-        } else {
-            container.classList.remove('read-only-mode');
-            banner.classList.add('editing-shared');
-            bannerText.textContent = '✏️ מצב עריכה זמני (השינויים טרם נשמרו אצלך)';
-            editBtn.style.display = 'none';
-            saveBtn.style.display = 'inline-block';
-            tplSection.style.display = 'block';
-        }
-    }
-
-    function enableSharedEditing() {
-        isReadOnly = false;
-        saveAndRender();
-    }
-
-    function saveSharedToLocal() {
-        const localItems = JSON.parse(localStorage.getItem('myGearList')) || [];
-        const localTemplates = JSON.parse(localStorage.getItem('myGearTemplates')) || [];
-        const localVault = JSON.parse(localStorage.getItem('myGearVault')) || [];
-        const hasExistingData = localItems.length > 0 || localTemplates.length > 0 || localVault.length > 0;
-
-        if (!hasExistingData) {
-            commitToLocalStorage(items, templates, vaultItems, listTitle);
-            alert('הרשימה והתבניות נשמרו בהצלחה לזיכרון האישי שלך!');
-            return;
-        }
-
-        const shouldMerge = confirm(
-            'איך תרצה לשמור את הנתונים לזיכרון האישי שלך?\n\n' +
-            '• לחץ "אישור" (OK) כדי למזג (להוסיף לרשימות ולתבניות הקיימות אצלך).\n' +
-            '• לחץ "ביטול" (Cancel) כדי להחליף ולדרוס את הרשימות הקיימות אצלך.'
-        );
-
-        if (shouldMerge) {
-            const mergedItems = [...localItems];
-            items.forEach((sItem, idx) => {
-                const existing = mergedItems.find(i => i.text === sItem.text);
-                if (existing) {
-                    existing.qty = (existing.qty || 1) + (sItem.qty || 1);
-                } else {
-                    mergedItems.push({ ...sItem, id: Date.now() + idx + Math.random() });
-                }
-            });
-
-            const mergedTemplates = [...localTemplates];
-            templates.forEach((sTpl, idx) => {
-                const existingTpl = mergedTemplates.find(t => t.name === sTpl.name);
-                if (existingTpl) {
-                    existingTpl.items = sTpl.items.map(i => ({ ...i }));
-                } else {
-                    mergedTemplates.push({ ...sTpl, id: 'tpl_' + (Date.now() + idx) });
-                }
-            });
-
-            const mergedVault = [...localVault];
-            vaultItems.forEach(v => {
-                if (!mergedVault.includes(v)) mergedVault.push(v);
-            });
-
-            const finalTitle = localItems.length > 0 ? (localStorage.getItem('myGearTitle') || listTitle) : listTitle;
-            commitToLocalStorage(mergedItems, mergedTemplates, mergedVault, finalTitle);
-            alert('הנתונים מוזגו בהצלחה עם הרשימות האישיות שלך!');
-        } else {
-            if (confirm('האם אתה בטוח שברצונך להחליף לגמרי את הרשימות הקיימות אצלך?')) {
-                commitToLocalStorage(items, templates, vaultItems, listTitle);
-                alert('הנתונים האישיים שלך הוחלפו בהצלחה!');
-            }
-        }
-    }
-
-    function commitToLocalStorage(newItems, newTemplates, newVault, newTitle) {
-        items = newItems;
-        templates = newTemplates;
-        vaultItems = newVault;
-        listTitle = newTitle;
-        isSharedSession = false;
-        isReadOnly = false;
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-        saveAndRender();
-    }
-    function exitSharedMode() {
-        if (isSharedSession && !isReadOnly) {
-            if (!confirm('לצאת מהרשימה המשותפת מבלי לשמור את השינויים לזיכרון שלך?')) return;
-        }
-        isSharedSession = false;
-        isReadOnly = false;
-        listTitle = localStorage.getItem('myGearTitle') || DEFAULT_TITLE;
-        templates = JSON.parse(localStorage.getItem('myGearTemplates')) || PRESET_TEMPLATES;
-        items = JSON.parse(localStorage.getItem('myGearList')) || [];
-        vaultItems = JSON.parse(localStorage.getItem('myGearVault')) || [];
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-        saveAndRender();
-    }
-
-    function bytesToBase64Url(bytes) {
-        let bin = '';
-        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-
-    function base64UrlToBytes(b64url) {
-        const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
-        const pad = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
-        const bin = atob(pad);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return bytes;
-    }
-
-    async function encodeSharePayload(payload) {
-        const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
-        const cs = new CompressionStream('deflate');
-        const writer = cs.writable.getWriter();
-        writer.write(jsonBytes);
-        writer.close();
-        const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
-        return '#z=' + bytesToBase64Url(compressed);
-    }
-
-    async function copyShareableLink() {
-        if (items.length === 0) {
-            alert('הרשימה ריקה, אין מה לשתף.');
-            return;
-        }
-        if (typeof CompressionStream === 'undefined') {
-            alert('הדפדפן הזה ישן מדי ולא תומך ביצירת קישור שיתוף.');
-            return;
-        }
-
-        const payload = {
-            title: listTitle,
-            items: items.map(i => {
-                const entry = { text: i.text };
-                if ((i.qty || 1) > 1) entry.qty = i.qty;
-                if (i.checked) entry.checked = true;
-                return entry;
-            })
-        };
-
-        const hash = await encodeSharePayload(payload);
-        const shareUrl = `${window.location.origin}${window.location.pathname}${hash}`;
-
-        if (shareUrl.length > 5000) {
-            const cont = confirm('הקישור ארוך ועלול להיחתך בוואטסאפ. להמשיך בכל זאת? (מומלץ: שלח גיבוי JSON)');
-            if (!cont) return;
-        }
-
-        if (navigator.share) {
-            try {
-                await navigator.share({ title: listTitle, url: shareUrl });
-                return;
-            } catch (err) {
-                if (err.name === 'AbortError') return;
-            }
-        }
-
-        const showCopied = () => {
-            const btn = document.getElementById('shareLinkBtn');
-            const orig = btn.textContent;
-            btn.textContent = '✓ הקישור הועתק! ייפתח לצפייה בלבד';
-            setTimeout(() => { btn.textContent = orig; }, 3500);
-        };
-
-        if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(shareUrl).then(showCopied).catch(() => prompt('העתק קישור שיתוף:', shareUrl));
-        } else {
-            prompt('העתק קישור שיתוף:', shareUrl);
-        }
-    }
-
-    async function shareJsonFile() {
-        const payload = {
-            title: listTitle,
-            items: items,
-            templates: templates,
-            vault: vaultItems
-        };
-        const safeName = (listTitle || 'gear-list').replace(/[\\/:*?"<>|]/g, '').trim() || 'gear-list';
-        const fileName = `${safeName}.json`;
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const file = new File([blob], fileName, { type: 'application/json' });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-                await navigator.share({ files: [file], title: listTitle });
-                return;
-            } catch (err) {
-                if (err.name === 'AbortError') return;
-            }
-        }
-
-        const link = document.createElement('a');
-        link.download = fileName;
-        link.href = URL.createObjectURL(blob);
-        link.click();
-        URL.revokeObjectURL(link.href);
-    }
-
-    async function importJsonFile(event) {
-        const input = event.target;
-        const file = input.files && input.files[0];
-        if (!file) return;
-
-        try {
-            const data = JSON.parse(await file.text());
-            if (!data || typeof data !== 'object') throw new Error();
-
-            const hasValidPart =
-                typeof data.title === 'string' ||
-                Array.isArray(data.items) ||
-                Array.isArray(data.templates) ||
-                Array.isArray(data.vault);
-            if (!hasValidPart) throw new Error();
-
-            listTitle = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : DEFAULT_TITLE;
-            items = Array.isArray(data.items)
-                ? data.items.map((item, idx) => ({
-                    id: item.id ?? (Date.now() + idx),
-                    text: item.text,
-                    qty: item.qty || 1,
-                    checked: Boolean(item.checked)
-                }))
-                : [];
-            templates = Array.isArray(data.templates) ? data.templates : [];
-            vaultItems = Array.isArray(data.vault) ? data.vault : [];
-
-            isSharedSession = true;
-            isReadOnly = true;
-            saveAndRender();
-        } catch (err) {
-            alert('הקובץ לא תקין או לא שייך לאפליקציה.');
-        } finally {
-            input.value = '';
-        }
-    }
-
 
     function saveAndRender() {
         if (!isSharedSession) {
@@ -1199,41 +244,234 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
             localStorage.setItem('myGearTemplates', JSON.stringify(templates));
             localStorage.setItem('myGearVault', JSON.stringify(vaultItems));
         }
-        updateSharedBannerUI();
-        document.getElementById('listTitle').textContent = listTitle;
+        document.getElementById('appRoot').classList.toggle('read-only-mode', isReadOnly);
+        document.getElementById('sharedBanner').classList.toggle('visible', isSharedSession);
+        document.getElementById('editTitleBtn').style.display = isReadOnly ? 'none' : 'inline-block';
+        document.getElementById('listTitleHeading').textContent = listTitle;
+
+        const done = items.filter(i => i.checked).length;
+        document.getElementById('progressText').textContent = `${done} מתוך ${items.length} פריטים נארזו`;
+        document.getElementById('progressFill').style.width = items.length ? `${Math.round((done / items.length) * 100)}%` : '0%';
+
         renderTemplates();
         renderVault();
-        renderList();
+        renderItems();
     }
 
     function editTitle() {
         if (isReadOnly) return;
-        const newTitle = prompt('הכנס שם חדש לרשימה:', listTitle);
-        if (newTitle !== null) {
-            listTitle = newTitle.trim() !== '' ? newTitle.trim() : DEFAULT_TITLE;
-            saveAndRender();
+        const next = prompt('כותרת הרשימה:', listTitle);
+        if (next && next.trim()) { listTitle = next.trim(); saveAndRender(); }
+    }
+
+    function addItem() {
+        if (isReadOnly) return;
+        const input = document.getElementById('itemInput');
+        const qtyEl = document.getElementById('qtyInput');
+        const text = input.value.trim();
+        const qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+        if (!text) return;
+        const existing = items.find(i => i.text.trim() === text);
+        if (existing) existing.qty = (existing.qty || 1) + qty;
+        else items.push({ id: Date.now() + Math.random(), text, qty, checked: false });
+        input.value = '';
+        qtyEl.value = '1';
+        saveAndRender();
+    }
+
+    function toggleItem(id) {
+        if (isReadOnly) return;
+        const item = items.find(i => i.id === id);
+        if (item) { item.checked = !item.checked; saveAndRender(); }
+    }
+
+    function editItem(event, id) {
+        event.stopPropagation();
+        if (isReadOnly) return;
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+        const next = prompt('ערוך פריט:', item.text);
+        if (next && next.trim()) { item.text = next.trim(); saveAndRender(); }
+    }
+
+    function deleteItem(event, id) {
+        event.stopPropagation();
+        if (isReadOnly) return;
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+        const currentQty = item.qty || 1;
+        if (currentQty > 1) item.qty = currentQty - 1;
+        else items = items.filter(i => i.id !== id);
+        saveAndRender();
+    }
+
+    function uncheckAll() {
+        if (isReadOnly) return;
+        items.forEach(i => { i.checked = false; });
+        saveAndRender();
+    }
+
+    function clearAll() {
+        if (isReadOnly) return;
+        if (items.length === 0 || !confirm('למחוק את כל הפריטים מהרשימה?')) return;
+        items = [];
+        saveAndRender();
+    }
+    function renderItems() {
+        const listEl = document.getElementById('itemList');
+        const emptyEl = document.getElementById('emptyState');
+        listEl.innerHTML = '';
+        emptyEl.style.display = items.length ? 'none' : 'block';
+
+        listEl.ondragover = (e) => { if (!isReadOnly && draggedVaultText) e.preventDefault(); };
+        listEl.ondrop = (e) => {
+            if (isReadOnly || !draggedVaultText) return;
+            e.preventDefault();
+            const targetLi = e.target.closest('li.item');
+            const idx = targetLi && targetLi.dataset.index !== undefined ? parseInt(targetLi.dataset.index, 10) : items.length;
+            addFromVault(draggedVaultText, idx);
+        };
+
+        items.forEach((item, index) => {
+            const li = document.createElement('li');
+            li.className = 'item' + (item.checked ? ' checked' : '');
+            li.dataset.index = index;
+            li.draggable = !isReadOnly;
+            li.onclick = () => toggleItem(item.id);
+            li.addEventListener('dragstart', () => { draggedItemIndex = index; });
+            li.addEventListener('dragover', (e) => { if (!isReadOnly) e.preventDefault(); });
+            li.addEventListener('drop', (e) => {
+                if (isReadOnly) return;
+                e.preventDefault();
+                e.stopPropagation();
+                if (draggedVaultText) { addFromVault(draggedVaultText, index); return; }
+                if (draggedItemIndex !== null && draggedItemIndex !== index) {
+                    const moved = items.splice(draggedItemIndex, 1)[0];
+                    items.splice(index, 0, moved);
+                    draggedItemIndex = null;
+                    saveAndRender();
+                }
+            });
+            const qtyHtml = (item.qty || 1) > 1 ? `<span class="qty-badge">×${item.qty}</span>` : '';
+            li.innerHTML = `
+                <input type="checkbox" ${item.checked ? 'checked' : ''} ${isReadOnly ? 'disabled' : ''}>
+                <span class="item-text">${escapeHtml(item.text)}</span>
+                ${qtyHtml}
+                ${isReadOnly ? '' : `<button class="icon-btn" onclick="editItem(event, ${item.id})">✎</button><button class="icon-btn" onclick="deleteItem(event, ${item.id})">✕</button>`}
+            `;
+            listEl.appendChild(li);
+        });
+    }
+
+    function renderTemplates() {
+        const tplCountEl = document.getElementById('templatesCount');
+        if (tplCountEl) tplCountEl.textContent = `(${templates.length})`;
+        const container = document.getElementById('templatesList');
+        container.innerHTML = '';
+        if (templates.length === 0) {
+            container.innerHTML = '<span style="font-size: 0.8rem; color: #94a3b8;">אין תבניות שמורות עדיין.</span>';
+            return;
         }
+        templates.forEach(tpl => {
+            const chip = document.createElement('div');
+            chip.className = 'tpl-chip';
+            chip.onclick = () => loadTemplate(tpl.id);
+            chip.innerHTML = `<span>${escapeHtml(tpl.name)}</span><button class="tpl-del-btn" onclick="deleteTemplate(event, ${tpl.id})">✕</button>`;
+            container.appendChild(chip);
+        });
+    }
+
+    function saveCurrentAsTemplate() {
+        if (isReadOnly || items.length === 0) return;
+        const name = prompt('שם התבנית:', listTitle);
+        if (!name || !name.trim()) return;
+        templates.push({ id: Date.now(), name: name.trim(), items: items.map(i => ({ text: i.text, qty: i.qty || 1 })) });
+        saveAndRender();
+    }
+
+    function deleteTemplate(event, id) {
+        event.stopPropagation();
+        if (isReadOnly) return;
+        templates = templates.filter(t => t.id !== id);
+        saveAndRender();
+    }
+
+    function loadTemplate(id) {
+        const selected = templates.find(t => t.id === id);
+        if (!selected) return;
+        if (isReadOnly) {
+            items = selected.items.map((tplItem, index) => ({ id: Date.now() + index, text: tplItem.text, qty: tplItem.qty || 1, checked: false }));
+            listTitle = selected.name;
+            saveAndRender();
+            return;
+        }
+        if (items.length > 0) {
+            if (confirm('האם להחליף את הרשימה הקיימת בתבנית? (לחץ "ביטול" כדי להוסיף את התבנית לרשימה הקיימת)')) {
+                items = [];
+                listTitle = selected.name;
+            }
+        } else {
+            listTitle = selected.name;
+        }
+        selected.items.forEach((tplItem, index) => {
+            const cleanText = tplItem.text.trim();
+            const addQty = tplItem.qty || 1;
+            const existing = items.find(i => i.text.trim() === cleanText);
+            if (existing) existing.qty = (existing.qty || 1) + addQty;
+            else items.push({ id: Date.now() + index + Math.random(), text: cleanText, qty: addQty, checked: false });
+        });
+        saveAndRender();
+    }
+    function addNewVaultItem() {
+        if (isReadOnly) return;
+        const text = prompt('שם פריט חדש לאוצר:');
+        if (text && text.trim()) { vaultItems.push(text.trim()); saveAndRender(); }
+    }
+
+    function editVaultItem(event, idx) {
+        event.stopPropagation();
+        if (isReadOnly) return;
+        const next = prompt('ערוך פריט באוצר:', vaultItems[idx]);
+        if (next && next.trim()) { vaultItems[idx] = next.trim(); saveAndRender(); }
+    }
+
+    function deleteVaultItem(event, idx) {
+        event.stopPropagation();
+        if (isReadOnly) return;
+        vaultItems.splice(idx, 1);
+        saveAndRender();
+    }
+
+    function addFromVault(vText, insertIdx = null) {
+        if (isReadOnly) return;
+        const cleanText = vText.trim();
+        const existing = items.find(i => i.text.trim() === cleanText);
+        if (existing) {
+            existing.qty = (existing.qty || 1) + 1;
+        } else {
+            const entry = { id: Date.now() + Math.random(), text: cleanText, qty: 1, checked: false };
+            if (insertIdx === null || insertIdx >= items.length) items.push(entry);
+            else items.splice(Math.max(0, insertIdx), 0, entry);
+        }
+        saveAndRender();
     }
 
     function renderVault() {
+        const vaultCountEl = document.getElementById('vaultCount');
+        if (vaultCountEl) vaultCountEl.textContent = `(${vaultItems.length})`;
         const container = document.getElementById('vaultList');
         container.innerHTML = '';
-
         if (vaultItems.length === 0) {
             container.innerHTML = '<span style="font-size: 0.8rem; color: #94a3b8;">האוצר ריק. לחץ על "+ הוסף לאוצר" כדי לשמור כאן פריטים קבועים.</span>';
             return;
         }
-
         vaultItems.forEach((vText, vIndex) => {
             const chip = document.createElement('div');
             chip.className = 'vault-chip';
             chip.draggable = !isReadOnly;
             chip.dataset.vindex = vIndex;
             chip.title = 'גרור לשינוי סדר באוצר, גרור לרשימה למטה, או לחץ להוספה';
-
             chip.onclick = () => { if (!isReadOnly) addFromVault(vText); };
-
-            // גרירה במחשב (שינוי סדר באוצר או הוספה לרשימה)
             chip.addEventListener('dragstart', (e) => {
                 if (isReadOnly) return;
                 draggedVaultText = vText;
@@ -1247,11 +485,7 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                 draggedVaultIndex = null;
                 document.getElementById('itemList').classList.remove('drop-target-active');
             });
-            chip.addEventListener('dragover', (e) => {
-                if (!isReadOnly && draggedVaultIndex !== null) {
-                    e.preventDefault();
-                }
-            });
+            chip.addEventListener('dragover', (e) => { if (!isReadOnly && draggedVaultIndex !== null) e.preventDefault(); });
             chip.addEventListener('drop', (e) => {
                 if (isReadOnly) return;
                 e.preventDefault();
@@ -1262,8 +496,6 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                     saveAndRender();
                 }
             });
-
-            // גרירה במגע אצבע (מובייל)
             let touchMoved = false;
             chip.addEventListener('touchstart', () => {
                 if (isReadOnly) return;
@@ -1271,14 +503,12 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                 draggedVaultText = vText;
                 draggedVaultIndex = vIndex;
             }, { passive: true });
-
             chip.addEventListener('touchmove', (e) => {
                 if (isReadOnly) return;
                 touchMoved = true;
                 const touch = e.touches[0];
                 const elBelow = document.elementFromPoint(touch.clientX, touch.clientY);
                 const listEl = document.getElementById('itemList');
-
                 if (elBelow && (elBelow === listEl || listEl.contains(elBelow))) {
                     listEl.classList.add('drop-target-active');
                 } else {
@@ -1295,7 +525,6 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                     }
                 }
             }, { passive: true });
-
             chip.addEventListener('touchend', (e) => {
                 const listEl = document.getElementById('itemList');
                 listEl.classList.remove('drop-target-active');
@@ -1304,9 +533,7 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                     const elBelow = document.elementFromPoint(touch.clientX, touch.clientY);
                     if (elBelow && (elBelow === listEl || listEl.contains(elBelow))) {
                         const targetLi = elBelow.closest('li.item');
-                        const insertIdx = (targetLi && targetLi.dataset.index !== undefined)
-                            ? parseInt(targetLi.dataset.index, 10)
-                            : items.length;
+                        const insertIdx = targetLi && targetLi.dataset.index !== undefined ? parseInt(targetLi.dataset.index, 10) : items.length;
                         addFromVault(draggedVaultText, insertIdx);
                     } else if (draggedVaultIndex !== null) {
                         saveAndRender();
@@ -1315,7 +542,6 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                 draggedVaultText = null;
                 draggedVaultIndex = null;
             });
-
             chip.innerHTML = `
                 <span>${escapeHtml(vText)}</span>
                 <button class="vault-edit-btn" title="ערוך שם פריט באוצר" onclick="editVaultItem(event, ${vIndex})">✎</button>
@@ -1324,455 +550,13 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
             container.appendChild(chip);
         });
     }
-
-    function addVaultItemManual() {
-        if (isReadOnly) return;
-        const name = prompt('הכנס שם פריט להוספה לאוצר:');
-        if (name && name.trim() !== '') {
-            const clean = name.trim();
-            if (!vaultItems.includes(clean)) {
-                vaultItems.unshift(clean);
-                saveAndRender();
-            } else {
-                alert('הפריט הזה כבר נמצא באוצר.');
-            }
-        }
-    }
-
-    function deleteVaultItem(event, index) {
-        event.stopPropagation();
-        if (isReadOnly) return;
-        vaultItems.splice(index, 1);
-        saveAndRender();
-    }
-
-    function editVaultItem(event, index) {
-        event.stopPropagation();
-        if (isReadOnly) return;
-        const oldName = vaultItems[index];
-        if (!oldName) return;
-
-        const newName = prompt('ערוך שם פריט באוצר:', oldName);
-        if (newName !== null && newName.trim() !== '') {
-            const clean = newName.trim();
-            if (clean === oldName) return;
-            if (vaultItems.includes(clean)) {
-                alert('פריט בשם הזה כבר קיים באוצר.');
-                return;
-            }
-            vaultItems[index] = clean;
-            saveAndRender();
-        }
-    }
-
-    function addFromVault(text, insertAtIndex = 0) {
-        if (isReadOnly) return;
-        const existing = items.find(i => i.text === text);
-        if (existing) {
-            existing.qty = (existing.qty || 1) + 1;
-        } else {
-            items.splice(insertAtIndex, 0, { id: Date.now() + Math.random(), text: text, qty: 1, checked: false });
-        }
-        saveAndRender();
-    }
-    function renderTemplates() {
-        const container = document.getElementById('templatesList');
-        container.innerHTML = '';
-
-        if (templates.length === 0) {
-            container.innerHTML = '<span style="font-size: 0.8rem; color: #94a3b8;">אין תבניות שמורות. לחץ למעלה כדי לשמור את הרשימה הנוכחית.</span>';
-            return;
-        }
-
-        templates.forEach(tpl => {
-            const chip = document.createElement('div');
-            chip.className = 'template-chip';
-            chip.innerHTML = `<button class="template-load-btn" onclick="loadTemplate('${tpl.id}')">${escapeHtml(tpl.name)}</button> <button class="template-update-btn" title="שמור ועדכן תבנית זו עם הרשימה הנוכחית" onclick="updateTemplateItems('${tpl.id}')">💾</button> <button class="template-edit-btn" title="ערוך שם תבנית" onclick="editTemplateName('${tpl.id}')">✎</button> <button class="template-del-btn" title="מחק תבנית" onclick="deleteTemplate('${tpl.id}')">✕</button>`;
-            container.appendChild(chip);
-        });
-    }
-
-    function updateTemplateItems(id) {
-        if (isReadOnly) return;
-        const tpl = templates.find(t => t.id === id);
-        if (!tpl) return;
-
-        if (items.length === 0) {
-            alert('הרשימה הנוכחית ריקה! הוסף פריטים לפני שאתה מעדכן את התבנית.');
-            return;
-        }
-
-        if (confirm(`לעדכן את התבנית "${tpl.name}" עם הפריטים שמופיעים כרגע ברשימה?`)) {
-            tpl.items = items.map(item => ({ text: item.text, qty: item.qty || 1 }));
-            saveAndRender();
-            alert(`התבנית "${tpl.name}" עודכנה בהצלחה!`);
-        }
-    }
-
-    function saveCurrentAsTemplate() {
-        if (isReadOnly) return;
-        if (items.length === 0) {
-            alert('הרשימה ריקה! הוסף קודם פריטים לרשימה ורק אז שמור אותה כתבנית.');
-            return;
-        }
-        const suggestedName = listTitle === DEFAULT_TITLE ? '' : listTitle;
-        const name = prompt('איך לקרוא לתבנית החדשה?', suggestedName);
-        if (!name || name.trim() === '') return;
-
-        const cleanName = name.trim();
-        const existingTpl = templates.find(t => t.name === cleanName);
-
-        if (existingTpl) {
-            if (confirm(`התבנית "${cleanName}" כבר קיימת. האם לעדכן אותה במקום ליצור חדשה?`)) {
-                existingTpl.items = items.map(item => ({ text: item.text, qty: item.qty || 1 }));
-                listTitle = cleanName;
-                saveAndRender();
-            }
-            return;
-        }
-
-        const newTemplate = {
-            id: 'tpl_' + Date.now(),
-            name: cleanName,
-            items: items.map(item => ({ text: item.text, qty: item.qty || 1 }))
-        };
-
-        templates.push(newTemplate);
-        listTitle = cleanName;
-        saveAndRender();
-    }
-
-    function editTemplateName(id) {
-        if (isReadOnly) return;
-        const tpl = templates.find(t => t.id === id);
-        if (!tpl) return;
-
-        const newName = prompt('ערוך שם תבנית:', tpl.name);
-        if (newName && newName.trim() !== '') {
-            const oldName = tpl.name;
-            tpl.name = newName.trim();
-            if (listTitle === oldName) {
-                listTitle = tpl.name;
-            }
-            saveAndRender();
-        }
-    }
-
-    function deleteTemplate(id) {
-        if (isReadOnly) return;
-        if (confirm('למחוק את התבנית הזו?')) {
-            templates = templates.filter(t => t.id !== id);
-            if (templates.length === 0 && items.length === 0) {
-                listTitle = DEFAULT_TITLE;
-            }
-            saveAndRender();
-        }
-    }
-
-    function loadTemplate(id) {
-        const selected = templates.find(t => t.id === id);
-        if (!selected) return;
-
-        if (isReadOnly) {
-            items = selected.items.map((tplItem, index) => ({
-                id: Date.now() + index,
-                text: tplItem.text,
-                qty: tplItem.qty || 1,
-                checked: false
-            }));
-            listTitle = selected.name;
-            saveAndRender();
-            return;
-        }
-
-        if (items.length > 0) {
-            const replace = confirm('האם להחליף את הרשימה הקיימת בתבנית? (לחץ "ביטול" כדי להוסיף את התבנית לרשימה הקיימת)');
-            if (replace) {
-                items = [];
-                listTitle = selected.name;
-            }
-        } else {
-            listTitle = selected.name;
-        }
-
-        selected.items.forEach((tplItem, index) => {
-            const cleanText = tplItem.text.trim();
-            const addQty = tplItem.qty || 1;
-            const existing = items.find(i => i.text.trim() === cleanText);
-
-            if (existing) {
-                existing.qty = (existing.qty || 1) + addQty;
-            } else {
-                items.push({
-                    id: Date.now() + index + Math.random(),
-                    text: cleanText,
-                    qty: addQty,
-                    checked: false
-                });
-            }
-        });
-        saveAndRender();
-    }
-
-    function renderList() {
-        const listElement = document.getElementById('itemList');
-        listElement.innerHTML = '';
-
-        listElement.ondragover = (e) => {
-            if (isReadOnly) return;
-            e.preventDefault();
-            if (draggedVaultText) {
-                listElement.classList.add('drop-target-active');
-            }
-        };
-        listElement.ondragleave = (e) => {
-            if (!listElement.contains(e.relatedTarget)) {
-                listElement.classList.remove('drop-target-active');
-            }
-        };
-        listElement.ondrop = (e) => {
-            if (isReadOnly) return;
-            e.preventDefault();
-            listElement.classList.remove('drop-target-active');
-            if (draggedVaultText) {
-                addFromVault(draggedVaultText, items.length);
-                draggedVaultText = null;
-            }
-        };
-
-        if (items.length === 0) {
-            listElement.innerHTML = isReadOnly
-                ? '<div class="empty-state">הרשימה ריקה.</div>'
-                : '<div class="empty-state">הרשימה ריקה. הוסף פריטים למעלה או גרור מהאוצר!</div>';
-        } else {
-            items.forEach((item, index) => {
-                const qty = item.qty || 1;
-                const li = document.createElement('li');
-                li.className = `item ${item.checked ? 'checked' : ''}`;
-                li.draggable = !isReadOnly;
-                li.dataset.index = index;
-                li.onclick = () => toggleItem(item.id);
-
-                li.addEventListener('dragstart', (e) => {
-                    if (isReadOnly) return;
-                    draggedIndex = index;
-                    li.classList.add('dragging');
-                    e.dataTransfer.effectAllowed = 'move';
-                });
-                li.addEventListener('dragend', () => {
-                    li.classList.remove('dragging');
-                    draggedIndex = null;
-                });
-                li.addEventListener('dragover', (e) => {
-                    if (!isReadOnly) e.preventDefault();
-                });
-                li.addEventListener('drop', (e) => {
-                    if (isReadOnly) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    listElement.classList.remove('drop-target-active');
-                    if (draggedVaultText) {
-                        addFromVault(draggedVaultText, index);
-                        draggedVaultText = null;
-                    } else if (draggedIndex !== null && draggedIndex !== index) {
-                        const movedItem = items.splice(draggedIndex, 1)[0];
-                        items.splice(index, 0, movedItem);
-                        saveAndRender();
-                    }
-                });
-
-                li.innerHTML = `<div class="item-content"> <span class="drag-handle" title="גרור לשינוי סדר" onclick="event.stopPropagation()">⋮⋮</span> <div class="checkbox"></div> <span class="item-text">${escapeHtml(item.text)}</span> ${qty > 1 ? `<span class="qty-badge">×${qty}</span>` : ''} </div> <div class="item-actions"> <button class="edit-btn" title="ערוך פריט" onclick="editItem(event, ${item.id})">✎</button> <button class="delete-btn" title="מחק פריט" onclick="deleteItem(event, ${item.id})">✕</button> </div>`;
-
-                const handle = li.querySelector('.drag-handle');
-                handle.addEventListener('touchstart', () => {
-                    if (isReadOnly) return;
-                    draggedIndex = index;
-                    li.classList.add('dragging');
-                }, { passive: true });
-
-                handle.addEventListener('touchmove', (e) => {
-                    if (isReadOnly || draggedIndex === null) return;
-                    e.preventDefault();
-                    const touch = e.touches[0];
-                    const targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
-                    const targetLi = targetEl ? targetEl.closest('li.item') : null;
-                    if (targetLi && targetLi.dataset.index !== undefined) {
-                        const targetIndex = parseInt(targetLi.dataset.index, 10);
-                        if (targetIndex !== draggedIndex) {
-                            const movedItem = items.splice(draggedIndex, 1)[0];
-                            items.splice(targetIndex, 0, movedItem);
-                            draggedIndex = targetIndex;
-                            renderList();
-                        }
-                    }
-                }, { passive: false });
-
-                handle.addEventListener('touchend', () => {
-                    if (draggedIndex !== null) {
-                        draggedIndex = null;
-                        saveAndRender();
-                    }
-                });
-
-                listElement.appendChild(li);
-            });
-        }
-        updateStats();
-    }
-
-    function addItem() {
-        if (isReadOnly) return;
-        const input = document.getElementById('itemInput');
-        const qtyInput = document.getElementById('qtyInput');
-        const text = input.value.trim();
-        const qty = parseInt(qtyInput.value, 10) || 1;
-        
-        if (text !== '') {
-            items.unshift({ id: Date.now(), text: text, qty: qty, checked: false });
-            input.value = '';
-            qtyInput.value = '1';
-            saveAndRender();
-        }
-        input.focus();
-    }
-
-    function editItem(event, id) {
-        event.stopPropagation();
-        if (isReadOnly) return;
-        const item = items.find(i => i.id === id);
-        if (!item) return;
-
-        const newText = prompt('ערוך שם פריט:', item.text);
-        if (newText === null) return;
-
-        const newQtyStr = prompt('ערוך כמות:', item.qty || 1);
-        if (newQtyStr === null) return;
-
-        const newQty = parseInt(newQtyStr, 10) || 1;
-        if (newText.trim() !== '') {
-            item.text = newText.trim();
-            item.qty = newQty;
-            saveAndRender();
-        }
-    }
-
-    function handleKeyPress(event) {
-        if (event.key === 'Enter') { addItem(); }
-    }
-
-    function toggleItem(id) {
-        items = items.map(item => item.id === id ? { ...item, checked: !item.checked } : item);
-        saveAndRender();
-    }
-
-    function deleteItem(event, id) {
-        event.stopPropagation();
-        if (isReadOnly) return;
-
-        const item = items.find(i => i.id === id);
-        if (!item) return;
-
-        const currentQty = item.qty || 1;
-        if (currentQty > 1) {
-            item.qty = currentQty - 1;
-        } else {
-            items = items.filter(i => i.id !== id);
-        }
-        saveAndRender();
-    }
-
-
-    function uncheckAll() {
-        items = items.map(item => ({ ...item, checked: false }));
-        saveAndRender();
-    }
-
-    function clearAll() {
-        if (isReadOnly) return;
-        if (confirm('האם אתה בטוח שברצונך למחוק את כל הפריטים ברשימה?')) {
-            items = [];
-            listTitle = DEFAULT_TITLE;
-            saveAndRender();
-        }
-    }
-    function copyListText() {
-        if (items.length === 0) {
-            alert('הרשימה ריקה, אין מה להעתיק.');
-            return;
-        }
-
-        const listLines = items.map((item, index) => {
-            const check = item.checked ? ' ✓' : '';
-            const qty = (item.qty && item.qty > 1) ? ` (×${item.qty})` : '';
-            const parenMatch = item.text.match(/^(.+?)\s*\((.+)\)\s*$/);
-
-            if (!parenMatch) {
-                return `${index + 1}. ${item.text}${qty}${check}`;
-            }
-
-            const mainTitle = parenMatch[1].trim();
-            const subItems = parenMatch[2].split('+').map(s => s.trim()).filter(Boolean);
-            const subSymbol = item.checked ? '✓' : '▫️';
-            const subLines = subItems.map(sub => `   ${subSymbol} ${sub}`).join('\n');
-
-            return `${index + 1}. ${mainTitle}${qty}${check}\n${subLines}`;
-        }).join('\n');
-
-        const text = `בס"ד\n${listTitle}\n${'─'.repeat(18)}\n${listLines}`;
-
-        const showSuccess = () => {
-            const btn = document.getElementById('copyBtn');
-            const originalText = btn.textContent;
-            btn.textContent = '✓ הועתק!';
-            setTimeout(() => { btn.textContent = originalText; }, 2000);
-        };
-
-        const fallbackCopy = () => {
-            const textArea = document.createElement('textarea');
-            textArea.value = text;
-            textArea.style.position = 'fixed';
-            textArea.style.opacity = '0';
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-            try {
-                const successful = document.execCommand('copy');
-                if (successful) {
-                    showSuccess();
-                } else {
-                    prompt('העתק מכאן ידנית (Ctrl+C):', text);
-                }
-            } catch (err) {
-                prompt('העתק מכאן ידנית (Ctrl+C):', text);
-            }
-            document.body.removeChild(textArea);
-        };
-
-        if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(text).then(showSuccess).catch(fallbackCopy);
-        } else {
-            fallbackCopy();
-        }
-    }
-
-
-    function fixHebrewBiDi(str, maxLineChars = 41) {
+    function fixHebrewBiDi(str, maxLineChars = 42) {
         if (!str) return '';
-        const hasHebrew = /[\u0590-\u05FF]/.test(str);
-        if (!hasHebrew) return str;
-
-        // 1. מפריד סוגריים כדי שלא יידבקו למילים
-        const rawWords = str
-            .replace(/\(/g, ' ( ')
-            .replace(/\)/g, ' ) ')
-            .trim()
-            .split(/\s+/);
-
-        // 2. מחלק מראש לשורות לפי אורך מקסימלי (כדי למנוע ירידת שורה הפוכה או חיתוך מילים)
+        if (!/[\u0590-\u05FF]/.test(str)) return str;
+        const rawWords = str.replace(/\(/g, ' ( ').replace(/\)/g, ' ) ').trim().split(/\s+/);
         const lines = [];
         let currentLine = [];
         let currentLen = 0;
-
         rawWords.forEach(word => {
             if (currentLen + word.length > maxLineChars && currentLine.length > 0) {
                 lines.push(currentLine);
@@ -1785,7 +569,6 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
         });
         if (currentLine.length > 0) lines.push(currentLine);
 
-        // 3. הופך כל שורה בנפרד מימין לשמאל ומצרף אותן עם ירידת שורה (\n)
         const result = [];
         lines.forEach((lineWords, lineIdx) => {
             const reversedTokens = [...lineWords].reverse();
@@ -1793,52 +576,28 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                 let displayToken = token;
                 if (token === '(') displayToken = ')';
                 if (token === ')') displayToken = '(';
-
                 result.push({ text: displayToken });
-
                 const isLast = idx === reversedTokens.length - 1;
                 const nextToken = reversedTokens[idx + 1];
                 const nextDisplay = nextToken === '(' ? ')' : (nextToken === ')' ? '(' : nextToken);
-
-                const noSpaceAfter = isLast || displayToken === '(' || nextDisplay === ')';
-                if (!noSpaceAfter) {
+                if (!(isLast || displayToken === '(' || nextDisplay === ')')) {
                     result.push({ text: '\u00A0' });
                 }
             });
-
-            if (lineIdx < lines.length - 1) {
-                result.push({ text: '\n' });
-            }
+            if (lineIdx < lines.length - 1) result.push({ text: '\n' });
         });
-
         return result;
     }
 
-
-
-
-
-
-
     function createCheckboxCanvas(size, isChecked) {
         const shapes = new Array({
-            type: 'rect',
-            x: 0,
-            y: 0,
-            w: size,
-            h: size,
-            r: size > 12 ? 2.5 : 1.8,
-            lineWidth: size > 12 ? 1.4 : 1.1,
-            lineColor: '#1e293b'
+            type: 'rect', x: 0, y: 0, w: size, h: size,
+            r: size > 12 ? 2.5 : 1.8, lineWidth: size > 12 ? 1.4 : 1.1, lineColor: '#1e293b'
         });
-
         if (isChecked) {
             shapes.push({
-                type: 'polyline',
-                lineWidth: size > 12 ? 1.8 : 1.4,
-                lineColor: '#1e293b',
-                lineCap: 'round',
-                lineJoin: 'round',
+                type: 'polyline', lineWidth: size > 12 ? 1.8 : 1.4, lineColor: '#1e293b',
+                lineCap: 'round', lineJoin: 'round',
                 points: new Array(
                     { x: size * 0.22, y: size * 0.53 },
                     { x: size * 0.43, y: size * 0.75 },
@@ -1848,79 +607,43 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
         }
         return shapes;
     }
-
     function buildPdfGenerator() {
-        if (typeof pdfMake === 'undefined') {
-            alert('הקובץ pdfmake.min.js לא נטען. ודא שהוא נמצא באותה תיקייה.');
-            return null;
-        }
-
+        if (typeof pdfMake === 'undefined') { alert('הקובץ pdfmake.min.js לא נטען.'); return null; }
         const regFont = window.RUBIK_REGULAR_BASE64 || window.RUBIK_BASE64;
         const boldFont = window.RUBIK_BOLD_BASE64 || regFont;
-
-        if (!regFont) {
-            alert('לא זוהה תוכן הגופן מתוך Rubik-Regular.js.');
-            return null;
-        }
+        if (!regFont) { alert('לא זוהה תוכן הגופן מתוך Rubik-Regular.js.'); return null; }
 
         function base64ToUint8Array(base64Str) {
             const cleanB64 = base64Str.includes(',') ? base64Str.split(',')[1] : base64Str;
-            const binaryString = atob(cleanB64);
-            const bytes = new Uint8Array(binaryString.length);
-            for (let i = 0; i < binaryString.length; i++) {
-                bytes[i] = binaryString.charCodeAt(i);
-            }
+            const bin = atob(cleanB64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
             return bytes;
         }
-
         const regBytes = base64ToUint8Array(regFont);
         const boldBytes = base64ToUint8Array(boldFont);
-
-        pdfMake.fonts = {
-            Rubik: {
-                normal: regBytes,
-                bold: boldBytes,
-                italics: regBytes,
-                bolditalics: boldBytes
-            }
-        };
-
-        const m0_10 = new Array(0, 10, 0, 10);
-        const m0_10_8_10 = new Array(0, 10, 8, 10);
-        const mTitle = new Array(0, 0, 0, 18);
-        const mTable = new Array(45, 0, 45, 0);
-        const pageMarginsArr = new Array(40, 75, 40, 125);
-        const colWidths = new Array(45, '*', 38);
+        pdfMake.fonts = { Rubik: { normal: regBytes, bold: boldBytes, italics: regBytes, bolditalics: boldBytes } };
 
         const tableBody = items.map(item => {
             const qty = item.qty || 1;
             const qtyText = qty > 1 ? `×${qty}` : '';
-            const mainCheckboxShapes = createCheckboxCanvas(14, item.checked);
-
-            // בדיקה אם הפריט מכיל פירוט בתוך סוגריים
             const parenMatch = item.text.match(/^(.+?)\s*\((.+)\)\s*$/);
             let middleCellContent;
 
             if (!parenMatch) {
                 middleCellContent = {
-                    text: fixHebrewBiDi(item.text),
-                    alignment: 'right',
-                    verticalAlignment: 'middle',
-                    fontSize: 13.5,
-                    margin: m0_10_8_10
+                    text: fixHebrewBiDi(item.text), alignment: 'right', verticalAlignment: 'middle',
+                    fontSize: 13.5, margin: new Array(0, 10, 8, 10)
                 };
             } else {
                 const mainTitle = parenMatch[1].trim();
                 const subItems = parenMatch[2].split('+').map(s => s.trim()).filter(Boolean);
-
                 const subRows = [];
                 let currentRow = [];
                 let currentWeight = 0;
-                const maxRowWeight = 58;
-
                 subItems.forEach(sub => {
                     const itemWeight = sub.length + 4;
-                    if (currentWeight + itemWeight > maxRowWeight && currentRow.length > 0) {
+                    if (currentWeight + itemWeight > 58 && currentRow.length > 0) {
                         subRows.push(currentRow);
                         currentRow = new Array(sub);
                         currentWeight = itemWeight;
@@ -1932,279 +655,234 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                 if (currentRow.length > 0) subRows.push(currentRow);
 
                 const stackItems = new Array({
-                    text: fixHebrewBiDi(mainTitle),
-                    alignment: 'right',
-                    bold: true,
-                    fontSize: 13.5,
-                    margin: new Array(0, 0, 0, 5)
+                    text: fixHebrewBiDi(mainTitle), alignment: 'right', bold: true, fontSize: 13.5, margin: new Array(0, 0, 0, 5)
                 });
-
                 subRows.forEach((rowSubs, rowIdx) => {
                     const rowCells = new Array({ text: '' });
                     const rowWidths = new Array('*');
-
                     const reversedSubs = [...rowSubs].reverse();
                     reversedSubs.forEach((subText, idx) => {
-                        const isFirstFromLeft = idx === 0;
                         rowCells.push({
-                            text: fixHebrewBiDi(subText, 54),
-                            fontSize: 11.2,
-                            color: '#334155',
-                            alignment: 'right',
-                            noWrap: true,
-                            margin: new Array(isFirstFromLeft ? 0 : 9, 0.5, 1.5, 0.5)
+                            text: fixHebrewBiDi(subText, 54), fontSize: 11.2, color: '#334155',
+                            alignment: 'right', noWrap: true, margin: new Array(idx === 0 ? 0 : 9, 0.5, 1.5, 0.5)
                         });
                         rowWidths.push('auto');
-
-                        rowCells.push({
-                            canvas: createCheckboxCanvas(10.5, item.checked),
-                            width: 10.5,
-                            margin: new Array(0, 2.5, 0, 0.5)
-                        });
+                        rowCells.push({ canvas: createCheckboxCanvas(10.5, item.checked), width: 10.5, margin: new Array(0, 2.5, 0, 0.5) });
                         rowWidths.push(10.5);
                     });
-
                     stackItems.push({
-                        table: {
-                            widths: rowWidths,
-                            body: new Array(rowCells)
-                        },
+                        table: { widths: rowWidths, body: new Array(rowCells) },
                         layout: {
-                            hLineWidth: function() { return 0; },
-                            vLineWidth: function() { return 0; },
-                            paddingLeft: function() { return 0; },
-                            paddingRight: function() { return 0; },
-                            paddingTop: function() { return 0; },
-                            paddingBottom: function() { return 0; }
+                            hLineWidth: () => 0, vLineWidth: () => 0,
+                            paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0
                         },
                         margin: new Array(0, rowIdx === 0 ? 2 : 7, 6, 0)
                     });
                 });
-
-                middleCellContent = {
-                    stack: stackItems,
-                    verticalAlignment: 'middle',
-                    margin: new Array(6, 8, 8, 8)
-                };
+                middleCellContent = { stack: stackItems, verticalAlignment: 'middle', margin: new Array(6, 8, 8, 8) };
             }
 
-
-
-
-
             return new Array(
-                {
-                    text: qtyText,
-                    alignment: 'center',
-                    verticalAlignment: 'middle',
-                    bold: true,
-                    fontSize: 12,
-                    margin: m0_10
-                },
+                { text: qtyText, alignment: 'center', verticalAlignment: 'middle', bold: true, fontSize: 12, margin: new Array(0, 10, 0, 10) },
                 middleCellContent,
-                {
-                    canvas: mainCheckboxShapes,
-                    width: 14,
-                    alignment: 'center',
-                    verticalAlignment: 'middle',
-                    margin: new Array(6, 10, 6, 10)
-                }
+                { canvas: createCheckboxCanvas(14, item.checked), width: 14, alignment: 'center', verticalAlignment: 'middle', margin: new Array(6, 10, 6, 10) }
             );
         });
 
-        const docDefinition = {
+        return pdfMake.createPdf({
             pageSize: 'A4',
-            pageMargins: pageMarginsArr,
-            defaultStyle: {
-                font: 'Rubik',
-                color: '#1e293b'
+            pageMargins: new Array(40, 75, 40, 125),
+            defaultStyle: { font: 'Rubik', color: '#1e293b' },
+            header: (currentPage, pageCount) => pageCount <= 1 ? null : {
+                text: new Array(`${pageCount} `, 'מתוך ', `${currentPage} `, 'עמוד'),
+                alignment: 'left', fontSize: 10, color: '#64748b', margin: new Array(42, 40, 0, 0)
             },
-            header: function(currentPage, pageCount) {
-                if (pageCount <= 1) return null;
-                return {
-                    text: new Array(
-                        `${pageCount} `,
-                        'מתוך ',
-                        `${currentPage} `,
-                        'עמוד '
-                    ),
-                    alignment: 'left',
-                    fontSize: 10,
-                    color: '#64748b',
-                    margin: new Array(42, 40, 0, 0)
-                };
-            },
-            background: function() {
-                return new Array(
-                    {
-                        canvas: new Array(
-                            { type: 'rect', x: 25, y: 25, w: 545, h: 792, r: 8, lineWidth: 1.5, lineColor: '#94a3b8' },
-                            { type: 'rect', x: 29, y: 29, w: 537, h: 784, r: 6, lineWidth: 0.8, lineColor: '#94a3b8' }
-                        )
-                    },
-                    {
-                        text: fixHebrewBiDi('בס"ד'),
-                        absolutePosition: { x: 485, y: 40 },
-                        fontSize: 12,
-                        bold: true,
-                        color: '#334155'
-                    },
-                    {
-                        svg: '<svg width="75" height="75" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="m9 14 2 2 4-4"/></svg>',
-                        absolutePosition: { x: 40, y: 725 }
-                    }
-                );
-            },
+            background: () => new Array(
+                { canvas: new Array(
+                    { type: 'rect', x: 25, y: 25, w: 545, h: 792, r: 8, lineWidth: 1.5, lineColor: '#94a3b8' },
+                    { type: 'rect', x: 29, y: 29, w: 537, h: 784, r: 6, lineWidth: 0.8, lineColor: '#94a3b8' }
+                ) },
+                { text: fixHebrewBiDi('בס"ד'), absolutePosition: { x: 485, y: 40 }, fontSize: 12, bold: true, color: '#334155' }
+            ),
             content: new Array(
+                { text: fixHebrewBiDi(listTitle), fontSize: 22, bold: true, alignment: 'center', margin: new Array(0, 0, 0, 18) },
                 {
-                    text: fixHebrewBiDi(listTitle),
-                    fontSize: 22,
-                    bold: true,
-                    alignment: 'center',
-                    margin: mTitle
-                },
-                {
-                    table: {
-                        headerRows: 0,
-                        dontBreakRows: true,
-                        widths: colWidths,
-                        body: tableBody
-                    },
-                    layout: {
-                        hLineWidth: function() { return 1; },
-                        vLineWidth: function(i) { return (i === 0 || i === 3) ? 1 : 0; },
-                        hLineColor: function() { return '#1e293b'; },
-                        vLineColor: function() { return '#1e293b'; }
-                    },
-                    margin: mTable
+                    table: { headerRows: 0, dontBreakRows: true, widths: new Array(45, '*', 38), body: tableBody },
+                    layout: { hLineWidth: () => 1, vLineWidth: i => (i === 0 || i === 3) ? 1 : 0, hLineColor: () => '#1e293b', vLineColor: () => '#1e293b' },
+                    margin: new Array(45, 0, 45, 0)
                 }
             )
-        };
-
-        return pdfMake.createPdf(docDefinition);
+        });
     }
 
-
     function printCleanPages() {
-        if (items.length === 0) {
-            alert('הרשימה ריקה, אין מה להדפיס.');
-            return;
-        }
-        try {
-            const pdfDocGenerator = buildPdfGenerator();
-            if (pdfDocGenerator) {
-                pdfDocGenerator.print();
-            }
-        } catch (err) {
-            alert('שגיאה בהדפסה: ' + err.message);
-        }
+        const pdf = buildPdfGenerator();
+        if (pdf) pdf.download(`${(listTitle || 'gear-list').replace(/[\\/:*?"<>|]/g, '').trim() || 'gear-list'}.pdf`);
     }
 
     async function shareAsPrintFile() {
-        if (items.length === 0) {
-            alert('הרשימה ריקה, אין מה לשתף.');
-            return;
+        const pdf = buildPdfGenerator();
+        if (!pdf) return;
+        const fileName = `${(listTitle || 'gear-list').replace(/[\\/:*?"<>|]/g, '').trim() || 'gear-list'}.pdf`;
+        const blob = await pdf.getBlob();
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file], title: listTitle }); return; } catch (e) { if (e.name === 'AbortError') return; }
         }
+        pdf.download(fileName);
+    }
+    function copyListText() {
+        if (items.length === 0) { alert('הרשימה ריקה, אין מה להעתיק.'); return; }
+        const listLines = items.map((item, index) => {
+            const check = item.checked ? ' ✓' : '';
+            const qty = (item.qty && item.qty > 1) ? ` (×${item.qty})` : '';
+            const parenMatch = item.text.match(/^(.+?)\s*\((.+)\)\s*$/);
+            if (!parenMatch) return `${index + 1}. ${item.text}${qty}${check}`;
+            const subItems = parenMatch[2].split('+').map(s => s.trim()).filter(Boolean);
+            const subSymbol = item.checked ? '✓' : '▫️';
+            return `${index + 1}. ${parenMatch[1].trim()}${qty}${check}\n${subItems.map(sub => `   ${subSymbol} ${sub}`).join('\n')}`;
+        }).join('\n');
+        const text = `בס"ד\n${listTitle}\n${'─'.repeat(18)}\n${listLines}`;
+        const showSuccess = () => {
+            const btn = document.getElementById('copyBtn');
+            const orig = btn.textContent;
+            btn.textContent = '✓ הועתק!';
+            setTimeout(() => { btn.textContent = orig; }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(showSuccess).catch(() => prompt('העתק מכאן ידנית (Ctrl+C):', text));
+        } else {
+            prompt('העתק מכאן ידנית (Ctrl+C):', text);
+        }
+    }
+
+    function bytesToBase64Url(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToBytes(b64url) {
+        const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+        const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+    }
+
+    async function encodeSharePayload(payload) {
+        const cs = new CompressionStream('deflate');
+        const writer = cs.writable.getWriter();
+        writer.write(new TextEncoder().encode(JSON.stringify(payload)));
+        writer.close();
+        return '#z=' + bytesToBase64Url(new Uint8Array(await new Response(cs.readable).arrayBuffer()));
+    }
+
+    async function copyShareableLink() {
+        if (items.length === 0) { alert('הרשימה ריקה, אין מה לשתף.'); return; }
+        if (typeof CompressionStream === 'undefined') { alert('הדפדפן הזה ישן מדי ולא תומך ביצירת קישור שיתוף.'); return; }
+        const payload = {
+            title: listTitle,
+            items: items.map(i => {
+                const entry = { text: i.text };
+                if ((i.qty || 1) > 1) entry.qty = i.qty;
+                if (i.checked) entry.checked = true;
+                return entry;
+            })
+        };
+        const shareUrl = `${window.location.origin}${window.location.pathname}${await encodeSharePayload(payload)}`;
+        if (shareUrl.length > 5000 && !confirm('הקישור ארוך ועלול להיחתך בוואטסאפ. להמשיך בכל זאת? (מומלץ: שלח גיבוי JSON)')) return;
+        if (navigator.share) {
+            try { await navigator.share({ title: listTitle, url: shareUrl }); return; } catch (e) { if (e.name === 'AbortError') return; }
+        }
+        const showCopied = () => {
+            const btn = document.getElementById('shareLinkBtn');
+            const orig = btn.textContent;
+            btn.textContent = '✓ הקישור הועתק! ייפתח לצפייה בלבד';
+            setTimeout(() => { btn.textContent = orig; }, 3500);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(shareUrl).then(showCopied).catch(() => prompt('העתק קישור שיתוף:', shareUrl));
+        } else {
+            prompt('העתק קישור שיתוף:', shareUrl);
+        }
+    }
+
+    async function shareJsonFile() {
+        const payload = { title: listTitle, items, templates, vault: vaultItems };
+        const fileName = `${(listTitle || 'gear-list').replace(/[\\/:*?"<>|]/g, '').trim() || 'gear-list'}.json`;
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const file = new File([blob], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file], title: listTitle }); return; } catch (e) { if (e.name === 'AbortError') return; }
+        }
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+
+    async function importJsonFile(event) {
+        const input = event.target;
+        const file = input.files && input.files[0];
+        if (!file) return;
         try {
-            const pdfDocGenerator = buildPdfGenerator();
-            if (!pdfDocGenerator) return;
-
-            const pdfBlob = await pdfDocGenerator.getBlob();
-            const fileName = `${listTitle}.pdf`;
-            const file = new File(new Array(pdfBlob), fileName, { type: 'application/pdf' });
-
-            if (navigator.canShare && navigator.canShare({ files: new Array(file) })) {
-                await navigator.share({ files: new Array(file), title: listTitle });
-            } else {
-                const link = document.createElement('a');
-                link.download = fileName;
-                link.href = URL.createObjectURL(pdfBlob);
-                link.click();
-            }
+            const data = JSON.parse(await file.text());
+            if (!data || typeof data !== 'object') throw new Error();
+            if (!(typeof data.title === 'string' || Array.isArray(data.items) || Array.isArray(data.templates) || Array.isArray(data.vault))) throw new Error();
+            listTitle = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : DEFAULT_TITLE;
+            items = Array.isArray(data.items) ? data.items.map((item, idx) => ({ id: item.id ?? (Date.now() + idx), text: item.text, qty: item.qty || 1, checked: Boolean(item.checked) })) : [];
+            templates = Array.isArray(data.templates) ? data.templates : [];
+            vaultItems = Array.isArray(data.vault) ? data.vault : [];
+            isSharedSession = true;
+            isReadOnly = true;
+            saveAndRender();
         } catch (err) {
-            if (err.name !== 'AbortError') {
-                alert('שגיאה בשיתוף ה-PDF: ' + err.message);
-            }
+            alert('הקובץ לא תקין או לא שייך לאפליקציה.');
+        } finally {
+            input.value = '';
         }
     }
 
-
-    function buildPdfBlob(images) {
-        const encoder = new TextEncoder();
-        const chunks = [];
-        const offsets = [];
-        let pos = 0;
-
-        function pushStr(str) {
-            const b = encoder.encode(str);
-            chunks.push(b);
-            pos += b.length;
-        }
-        function pushBytes(b) {
-            chunks.push(b);
-            pos += b.length;
-        }
-
-        pushStr('%PDF-1.4\n');
-        const totalObjs = 2 + images.length * 3;
-        const pageKids = [];
-        for (let i = 0; i < images.length; i++) pageKids.push(`${3 + i * 3} 0 R`);
-
-        offsets[1] = pos;
-        pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-
-        offsets[2] = pos;
-        pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageKids.join(' ')}] /Count ${images.length} >>\nendobj\n`);
-
-        images.forEach((img, idx) => {
-            const pageObj = 3 + idx * 3;
-            const contentObj = 4 + idx * 3;
-            const imgObj = 5 + idx * 3;
-
-            offsets[pageObj] = pos;
-            pushStr(`${pageObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im${idx} ${imgObj} 0 R >> >> /Contents ${contentObj} 0 R >>\nendobj\n`);
-
-            const stream = `q\n595 0 0 842 0 0 cm\n/Im${idx} Do\nQ\n`;
-            offsets[contentObj] = pos;
-            pushStr(`${contentObj} 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`);
-
-            offsets[imgObj] = pos;
-            pushStr(`${imgObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.bytes.length} >>\nstream\n`);
-            pushBytes(img.bytes);
-            pushStr('\nendstream\nendobj\n');
-        });
-
-        const xrefPos = pos;
-        pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
-        for (let i = 1; i <= totalObjs; i++) {
-            pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
-        }
-        pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
-
-        return new Blob(chunks, { type: 'application/pdf' });
+    function enableEditShared() { isReadOnly = false; saveAndRender(); }
+    function saveSharedToLocal() { isSharedSession = false; isReadOnly = false; history.replaceState(null, '', window.location.pathname); saveAndRender(); }
+    function exitSharedSession() {
+        isSharedSession = false; isReadOnly = false;
+        history.replaceState(null, '', window.location.pathname);
+        listTitle = localStorage.getItem('myGearTitle') || DEFAULT_TITLE;
+        items = JSON.parse(localStorage.getItem('myGearList') || '[]');
+        templates = JSON.parse(localStorage.getItem('myGearTemplates') || '[]');
+        vaultItems = JSON.parse(localStorage.getItem('myGearVault') || '[]');
+        saveAndRender();
     }
 
-    function updateStats() {
-        const total = items.length;
-        const checkedCount = items.filter(item => item.checked).length;
-        document.getElementById('statsText').textContent = `${checkedCount} מתוך ${total} פריטים נארזו`;
-        const percentage = total === 0 ? 0 : (checkedCount / total) * 100;
-        document.getElementById('progressBar').style.width = `${percentage}%`;
-    }
-
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+    async function loadFromUrlHash() {
+        try {
+            const h = window.location.hash || '';
+            if (!h.startsWith('#z=')) return;
+            if (typeof DecompressionStream === 'undefined') { alert('הדפדפן הזה ישן מדי ולא תומך בפתיחת קישור שיתוף.'); return; }
+            const ds = new DecompressionStream('deflate');
+            const writer = ds.writable.getWriter();
+            writer.write(base64UrlToBytes(h.slice(3)));
+            writer.close();
+            const sharedData = JSON.parse(await new Response(ds.readable).text());
+            listTitle = sharedData.title || DEFAULT_TITLE;
+            items = Array.isArray(sharedData.items) ? sharedData.items.map((item, idx) => ({ id: item.id ?? (Date.now() + idx), text: item.text, qty: item.qty || 1, checked: Boolean(item.checked) })) : [];
+            templates = [];
+            vaultItems = [];
+            isSharedSession = true;
+            isReadOnly = true;
+        } catch (e) {}
     }
 
     (async () => {
         await loadFromUrlHash();
         saveAndRender();
     })();
-
 </script>
-
 </body>
 </html>
 
+
+   
