@@ -1522,9 +1522,19 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
     function deleteItem(event, id) {
         event.stopPropagation();
         if (isReadOnly) return;
-        items = items.filter(item => item.id !== id);
+
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+
+        const currentQty = item.qty || 1;
+        if (currentQty > 1) {
+            item.qty = currentQty - 1;
+        } else {
+            items = items.filter(i => i.id !== id);
+        }
         saveAndRender();
     }
+
 
     function uncheckAll() {
         items = items.map(item => ({ ...item, checked: false }));
