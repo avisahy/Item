@@ -867,7 +867,12 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
             <button class="tool-btn share-btn" onclick="shareAsPrintFile()">📤 שתף PDF</button>
             <button class="tool-btn copy-btn" id="copyBtn" onclick="copyListText()">📋 העתק</button>
         </div>
-        <button class="link-share-btn" id="shareLinkBtn" onclick="copyShareableLink()">🔗 העתק קישור שיתוף (כולל הרשימות והתבניות)</button>
+        <button class="link-share-btn" id="shareLinkBtn" onclick="copyShareableLink()">🔗 שתף קישור לרשימה (להדפסה / צפייה)</button>
+        <div class="secondary-links-row">
+            <button class="action-link" onclick="shareJsonFile()">📤 שלח גיבוי JSON</button>
+            <button class="action-link" onclick="document.getElementById('importJsonInput').click()">📥 טען JSON</button>
+        </div>
+        <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;" onchange="importJsonFile(event)">      
         <div class="secondary-links-row">
             <button class="action-link" onclick="uncheckAll()">אפס סימוני V</button>
             <button class="action-link" id="clearAllBtn" onclick="clearAll()">מחק הכל</button>
@@ -892,22 +897,40 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
     let draggedVaultIndex = null;
     
 
-    function loadFromUrlHash() {
+    async function loadFromUrlHash() {
         try {
-            if (window.location.hash && window.location.hash.startsWith('#data=')) {
-                const encoded = window.location.hash.substring(6);
-                const jsonStr = decodeURIComponent(escape(atob(encoded)));
-                const sharedData = JSON.parse(jsonStr);
-                if (sharedData.title) listTitle = sharedData.title;
-                if (Array.isArray(sharedData.items)) items = sharedData.items;
-                if (Array.isArray(sharedData.templates)) templates = sharedData.templates;
-                if (Array.isArray(sharedData.vault)) vaultItems = sharedData.vault;
-
-                isSharedSession = true;
-                isReadOnly = true;
+            const h = window.location.hash || '';
+            if (!h.startsWith('#z=')) return;
+            if (typeof DecompressionStream === 'undefined') {
+                alert('הדפדפן הזה ישן מדי ולא תומך בפתיחת קישור שיתוף.');
+                return;
             }
+
+            const compressed = base64UrlToBytes(h.slice(3));
+            const ds = new DecompressionStream('deflate');
+            const writer = ds.writable.getWriter();
+            writer.write(compressed);
+            writer.close();
+            const jsonStr = await new Response(ds.readable).text();
+            const sharedData = JSON.parse(jsonStr);
+
+            listTitle = sharedData.title || DEFAULT_TITLE;
+            items = Array.isArray(sharedData.items)
+                ? sharedData.items.map((item, idx) => ({
+                    id: item.id ?? (Date.now() + idx),
+                    text: item.text,
+                    qty: item.qty || 1,
+                    checked: Boolean(item.checked)
+                }))
+                : [];
+            templates = [];
+            vaultItems = [];
+
+            isSharedSession = true;
+            isReadOnly = true;
         } catch (e) {}
     }
+
 
     function updateSharedBannerUI() {
         const container = document.getElementById('appContainer');
@@ -1026,16 +1049,72 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
         saveAndRender();
     }
 
-    function copyShareableLink() {
-        const payload = { title: listTitle, items: items, templates: templates, vault: vaultItems };
-        const jsonStr = JSON.stringify(payload);
-        const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
-        const shareUrl = `${window.location.origin}${window.location.pathname}#data=${encoded}`;
+    function bytesToBase64Url(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToBytes(b64url) {
+        const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+        const bin = atob(pad);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+    }
+
+    async function encodeSharePayload(payload) {
+        const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
+        const cs = new CompressionStream('deflate');
+        const writer = cs.writable.getWriter();
+        writer.write(jsonBytes);
+        writer.close();
+        const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+        return '#z=' + bytesToBase64Url(compressed);
+    }
+
+    async function copyShareableLink() {
+        if (items.length === 0) {
+            alert('הרשימה ריקה, אין מה לשתף.');
+            return;
+        }
+        if (typeof CompressionStream === 'undefined') {
+            alert('הדפדפן הזה ישן מדי ולא תומך ביצירת קישור שיתוף.');
+            return;
+        }
+
+        const payload = {
+            title: listTitle,
+            items: items.map(i => {
+                const entry = { text: i.text };
+                if ((i.qty || 1) > 1) entry.qty = i.qty;
+                if (i.checked) entry.checked = true;
+                return entry;
+            })
+        };
+
+        const hash = await encodeSharePayload(payload);
+        const shareUrl = `${window.location.origin}${window.location.pathname}${hash}`;
+
+        if (shareUrl.length > 5000) {
+            const cont = confirm('הקישור ארוך ועלול להיחתך בוואטסאפ. להמשיך בכל זאת? (מומלץ: שלח גיבוי JSON)');
+            if (!cont) return;
+        }
+
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: listTitle, url: shareUrl });
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+        }
 
         const showCopied = () => {
             const btn = document.getElementById('shareLinkBtn');
             const orig = btn.textContent;
-            btn.textContent = '✓ הקישור הועתק! ייפתח אצל המקבל לצפייה בלבד';
+            btn.textContent = '✓ הקישור הועתק! ייפתח לצפייה בלבד';
             setTimeout(() => { btn.textContent = orig; }, 3500);
         };
 
@@ -1045,6 +1124,73 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
             prompt('העתק קישור שיתוף:', shareUrl);
         }
     }
+
+    async function shareJsonFile() {
+        const payload = {
+            title: listTitle,
+            items: items,
+            templates: templates,
+            vault: vaultItems
+        };
+        const safeName = (listTitle || 'gear-list').replace(/[\\/:*?"<>|]/g, '').trim() || 'gear-list';
+        const fileName = `${safeName}.json`;
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const file = new File([blob], fileName, { type: 'application/json' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({ files: [file], title: listTitle });
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+        }
+
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+
+    async function importJsonFile(event) {
+        const input = event.target;
+        const file = input.files && input.files[0];
+        if (!file) return;
+
+        try {
+            const data = JSON.parse(await file.text());
+            if (!data || typeof data !== 'object') throw new Error();
+
+            const hasValidPart =
+                typeof data.title === 'string' ||
+                Array.isArray(data.items) ||
+                Array.isArray(data.templates) ||
+                Array.isArray(data.vault);
+            if (!hasValidPart) throw new Error();
+
+            listTitle = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : DEFAULT_TITLE;
+            items = Array.isArray(data.items)
+                ? data.items.map((item, idx) => ({
+                    id: item.id ?? (Date.now() + idx),
+                    text: item.text,
+                    qty: item.qty || 1,
+                    checked: Boolean(item.checked)
+                }))
+                : [];
+            templates = Array.isArray(data.templates) ? data.templates : [];
+            vaultItems = Array.isArray(data.vault) ? data.vault : [];
+
+            isSharedSession = true;
+            isReadOnly = true;
+            saveAndRender();
+        } catch (err) {
+            alert('הקובץ לא תקין או לא שייך לאפליקציה.');
+        } finally {
+            input.value = '';
+        }
+    }
+
 
     function saveAndRender() {
         if (!isSharedSession) {
@@ -2052,8 +2198,11 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
         return div.innerHTML;
     }
 
-    loadFromUrlHash();
-    saveAndRender();
+    (async () => {
+        await loadFromUrlHash();
+        saveAndRender();
+    })();
+
 </script>
 
 </body>
