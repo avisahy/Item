@@ -730,7 +730,7 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
             pageMargins: new Array(40, 82, 40, 62),
             defaultStyle: { font: 'Rubik', color: '#1e293b' },
             header: (currentPage, pageCount) => pageCount <= 1 ? null : {
-                text: new Array(`${pageCount}`, '\u00A0מתוך\u00A0', `${currentPage}`, '\u00A0 עמוד'),
+                text: fixHebrewBiDi(`עמוד ${currentPage} מתוך ${pageCount}`),
                 alignment: 'left', fontSize: 10, color: '#64748b', margin: new Array(42, 40, 0, 0)
             },
             background: () => bgElements,
