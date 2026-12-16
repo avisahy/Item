@@ -199,6 +199,10 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                             <button class="tool-btn copy-btn" id="copyBtn" onclick="copyListText()">📋 העתק</button>
                         </div>
                         <button class="link-share-btn" id="shareLinkBtn" onclick="copyShareableLink()">🔗 שתף קישור</button>
+                        <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
+                            <label for="watermarkInput" style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;">סימן מים:</label>
+                            <input type="text" id="watermarkInput" placeholder="ללא סימן מים" oninput="updateWatermarkText(this.value)" style="flex: 1; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 0.84rem;">
+                        </div>
                     </div>
                     <div class="actions-group">
                         <div class="actions-group-label">גיבוי מלא</div>
@@ -225,11 +229,17 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
     let items = JSON.parse(localStorage.getItem('myGearList') || '[]');
     let templates = JSON.parse(localStorage.getItem('myGearTemplates') || '[]');
     let vaultItems = JSON.parse(localStorage.getItem('myGearVault') || '[]');
+    let watermarkText = localStorage.getItem('myGearWatermark') !== null ? localStorage.getItem('myGearWatermark') : 'לוח משימות';
     let isSharedSession = false;
     let isReadOnly = false;
     let draggedVaultText = null;
     let draggedVaultIndex = null;
     let draggedItemIndex = null;
+
+    function updateWatermarkText(val) {
+        watermarkText = val;
+        localStorage.setItem('myGearWatermark', watermarkText);
+    }
 
     function escapeHtml(str) {
         return String(str).replace(/[&<>"']/g, ch => (
@@ -248,6 +258,10 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
         document.getElementById('sharedBanner').classList.toggle('visible', isSharedSession);
         document.getElementById('editTitleBtn').style.display = isReadOnly ? 'none' : 'inline-block';
         document.getElementById('listTitleHeading').textContent = listTitle;
+        document.getElementById('listTitleHeading').textContent = listTitle;
+        const wmInput = document.getElementById('watermarkInput');
+        if (wmInput && wmInput.value !== watermarkText) wmInput.value = watermarkText;
+
 
         const done = items.filter(i => i.checked).length;
         document.getElementById('progressText').textContent = `${done} מתוך ${items.length} פריטים נארזו`;
@@ -610,7 +624,7 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
         return shapes;
     }
 
-    function buildPdfGenerator() {
+        function buildPdfGenerator() {
         if (typeof pdfMake === 'undefined') { alert('הקובץ pdfmake.min.js לא נטען.'); return null; }
         const regFont = window.RUBIK_REGULAR_BASE64 || window.RUBIK_BASE64;
         const boldFont = window.RUBIK_BOLD_BASE64 || regFont;
@@ -636,7 +650,7 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
             if (!parenMatch) {
                 middleCellContent = {
                     text: fixHebrewBiDi(item.text), alignment: 'right', verticalAlignment: 'middle',
-                    fontSize: 13, margin: new Array(0, 5.5, 8, 5.5)
+                    fontSize: 13.5, margin: new Array(0, 8, 10, 8)
                 };
             } else {
                 const mainTitle = parenMatch[1].trim();
@@ -645,8 +659,8 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                 let currentRow = new Array();
                 let currentWeight = 0;
                 subItems.forEach(sub => {
-                    const itemWeight = sub.length + 4;
-                    if (currentWeight + itemWeight > 58 && currentRow.length > 0) {
+                    const itemWeight = sub.length + 5;
+                    if (currentWeight + itemWeight > 56 && currentRow.length > 0) {
                         subRows.push(currentRow);
                         currentRow = new Array(sub);
                         currentWeight = itemWeight;
@@ -658,7 +672,7 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                 if (currentRow.length > 0) subRows.push(currentRow);
 
                 const stackItems = new Array({
-                    text: fixHebrewBiDi(mainTitle), alignment: 'right', bold: true, fontSize: 13, margin: new Array(0, 0, 0, 3)
+                    text: fixHebrewBiDi(mainTitle), alignment: 'right', bold: true, fontSize: 13.5, margin: new Array(0, 0, 0, 5)
                 });
                 subRows.forEach((rowSubs, rowIdx) => {
                     const rowCells = new Array({ text: '' });
@@ -666,12 +680,12 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                     const reversedSubs = [...rowSubs].reverse();
                     reversedSubs.forEach((subText, idx) => {
                         rowCells.push({
-                            text: fixHebrewBiDi(subText, 54), fontSize: 11, color: '#334155',
-                            alignment: 'right', noWrap: true, margin: new Array(idx === 0 ? 0 : 9, 0.5, 1.5, 0.5)
+                            text: fixHebrewBiDi(subText, 52), fontSize: 11.2, color: '#334155',
+                            alignment: 'right', noWrap: true, margin: new Array(idx === 0 ? 0 : 12, 0.5, 3, 0.5)
                         });
                         rowWidths.push('auto');
-                        rowCells.push({ canvas: createCheckboxCanvas(10.5, item.checked), width: 10.5, margin: new Array(0, 2, 0, 0.5) });
-                        rowWidths.push(10.5);
+                        rowCells.push({ canvas: createCheckboxCanvas(11, item.checked), width: 11, margin: new Array(0, 2, 0, 0.5) });
+                        rowWidths.push(11);
                     });
                     stackItems.push({
                         table: { widths: rowWidths, body: new Array(rowCells) },
@@ -679,45 +693,58 @@ window.RUBIK_BASE64 = 'AAEAAAAQAQAABAAAR0RFRq/ju9EAAAI8AAACiEdQT1Mh8H4ZAABwqAAAx
                             hLineWidth: () => 0, vLineWidth: () => 0,
                             paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0
                         },
-                        margin: new Array(0, rowIdx === 0 ? 1.5 : 4.5, 6, 0)
+                        margin: new Array(0, rowIdx === 0 ? 2 : 6, 6, 0)
                     });
                 });
-                middleCellContent = { stack: stackItems, verticalAlignment: 'middle', margin: new Array(6, 5, 8, 5) };
+                middleCellContent = { stack: stackItems, verticalAlignment: 'middle', margin: new Array(6, 7.5, 10, 7.5) };
             }
 
             return new Array(
-                { text: qtyText, alignment: 'center', verticalAlignment: 'middle', bold: true, fontSize: 12, margin: new Array(0, 5.5, 0, 5.5) },
+                { text: qtyText, alignment: 'center', verticalAlignment: 'middle', bold: true, fontSize: 12, margin: new Array(0, 8, 0, 8) },
                 middleCellContent,
-                { canvas: createCheckboxCanvas(14, item.checked), width: 14, alignment: 'center', verticalAlignment: 'middle', margin: new Array(6, 5.5, 6, 5.5) }
+                { canvas: createCheckboxCanvas(14.5, item.checked), width: 14.5, alignment: 'center', verticalAlignment: 'middle', margin: new Array(6, 8, 6, 8) }
             );
         });
 
+        const cleanWatermark = (watermarkText || '').trim();
+        const bgElements = new Array(
+            { canvas: new Array(
+                { type: 'rect', x: 25, y: 25, w: 545, h: 792, r: 8, lineWidth: 1.5, lineColor: '#94a3b8' },
+                { type: 'rect', x: 29, y: 29, w: 537, h: 784, r: 6, lineWidth: 0.8, lineColor: '#94a3b8' }
+            ) },
+            { text: fixHebrewBiDi('בס"ד'), absolutePosition: { x: 485, y: 40 }, fontSize: 12, bold: true, color: '#334155' }
+        );
+        if (cleanWatermark) {
+            bgElements.push({
+                text: fixHebrewBiDi(cleanWatermark),
+                absolutePosition: { x: 42, y: 782 },
+                fontSize: 15,
+                bold: true,
+                color: '#94a3b8',
+                opacity: 0.35
+            });
+        }
+
         return pdfMake.createPdf({
             pageSize: 'A4',
-            pageMargins: new Array(40, 62, 40, 58),
+            pageMargins: new Array(40, 82, 40, 62),
             defaultStyle: { font: 'Rubik', color: '#1e293b' },
             header: (currentPage, pageCount) => pageCount <= 1 ? null : {
                 text: new Array(`${pageCount}`, '\u00A0מתוך\u00A0', `${currentPage}`, '\u00A0עמוד'),
                 alignment: 'left', fontSize: 10, color: '#64748b', margin: new Array(42, 40, 0, 0)
             },
-            background: () => new Array(
-                { canvas: new Array(
-                    { type: 'rect', x: 25, y: 25, w: 545, h: 792, r: 8, lineWidth: 1.5, lineColor: '#94a3b8' },
-                    { type: 'rect', x: 29, y: 29, w: 537, h: 784, r: 6, lineWidth: 0.8, lineColor: '#94a3b8' }
-                ) },
-                { text: fixHebrewBiDi('בס"ד'), absolutePosition: { x: 485, y: 40 }, fontSize: 12, bold: true, color: '#334155' },
-                { text: fixHebrewBiDi('לוח משימות'), absolutePosition: { x: 42, y: 784 }, fontSize: 15, bold: true, color: '#94a3b8', opacity: 0.35 }
-            ),
+            background: () => bgElements,
             content: new Array(
-                { text: fixHebrewBiDi(listTitle), fontSize: 22, bold: true, alignment: 'center', margin: new Array(0, 0, 0, 12) },
+                { text: fixHebrewBiDi(listTitle), fontSize: 22, bold: true, alignment: 'center', margin: new Array(0, -14, 0, 14) },
                 {
                     table: { headerRows: 0, dontBreakRows: true, widths: new Array(45, '*', 38), body: tableBody },
                     layout: { hLineWidth: () => 1, vLineWidth: i => (i === 0 || i === 3) ? 1 : 0, hLineColor: () => '#1e293b', vLineColor: () => '#1e293b' },
-                    margin: new Array(45, 0, 45, 0)
+                    margin: new Array(38, 0, 38, 0)
                 }
             )
         });
     }
+
 
     function printCleanPages() {
         const pdf = buildPdfGenerator();
